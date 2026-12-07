@@ -26,7 +26,9 @@ async function bootstrap() {
   const graceful = process.env.GRACEFUL_SHUTDOWN !== '0';
 
   const app = standalone
-    ? await NestFactory.create((await import('./k8s-app.module.js')).K8sAppModule)
+    ? await NestFactory.create(
+        (await import('./k8s-app.module.js')).K8sAppModule,
+      )
     : await NestFactory.create((await import('./app.module.js')).AppModule);
 
   const lifecycle = app.get(LifecycleStateService);
@@ -41,7 +43,9 @@ async function bootstrap() {
 
   await app.listen(port, '0.0.0.0');
   lifecycle.markReady();
-  console.log(`[ready] listening on 0.0.0.0:${port} (rev=${process.env.REV ?? 'local'})`);
+  console.log(
+    `[ready] listening on 0.0.0.0:${port} (rev=${process.env.REV ?? 'local'})`,
+  );
 
   let shuttingDown = false;
   const handleSignal = (signal: NodeJS.Signals) => {
@@ -49,11 +53,15 @@ async function bootstrap() {
     shuttingDown = true;
 
     if (!graceful) {
-      console.log(`[shutdown] ${signal} received (graceful=0), exiting immediately`);
+      console.log(
+        `[shutdown] ${signal} received (graceful=0), exiting immediately`,
+      );
       process.exit(0);
     }
 
-    console.log(`[shutdown] ${signal} received: ready=false, draining for ${drainMs}ms`);
+    console.log(
+      `[shutdown] ${signal} received: ready=false, draining for ${drainMs}ms`,
+    );
     lifecycle.markNotReady();
 
     const forceTimer = setTimeout(() => {
