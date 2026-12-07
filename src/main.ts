@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from './config/env.schema.js';
 import { LifecycleStateService } from './modules/probes/lifecycle-state.service.js';
+import { shutdownTracing } from './observability/tracing.js';
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -76,6 +77,7 @@ async function bootstrap() {
           await sleep(drainMs);
         }
         await app.close();
+        await shutdownTracing();
         process.exit(0);
       } catch (error) {
         console.error('[shutdown] error during app.close():', error);
