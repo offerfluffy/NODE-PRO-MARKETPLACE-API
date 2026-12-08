@@ -11,6 +11,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
 import { ProbesModule } from './modules/probes/probes.module.js';
 import { RequestContextMiddleware } from './observability/request-context.middleware.js';
+import { MetricsController } from './observability/metrics.controller.js';
 
 @Module({
   imports: [
@@ -28,7 +29,7 @@ import { RequestContextMiddleware } from './observability/request-context.middle
     SessionsModule,
     UploadsModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, MetricsController],
   providers: [],
 })
 export class AppModule implements NestModule {

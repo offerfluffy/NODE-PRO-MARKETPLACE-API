@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  InternalServerErrorException,
   NotFoundException,
   Param,
   Patch,
@@ -113,10 +114,19 @@ export class OrdersController {
     user: AccessTokenClaims,
     @Param('id', new ZodValidationPipe(postgresBigintIdSchema))
     id: string,
+    @Headers('x-simulate-error')
+    simulateError: string | undefined,
   ): Promise<OrderResponseDto> {
     logger.info({ orderId: id }, 'handling get order');
 
     const order = await this.ordersService.findById(id);
+
+    if (simulateError === '500') {
+      logger.error({ orderId: id }, 'simulated internal error on order lookup');
+      throw new InternalServerErrorException(
+        'Simulated 500 error for observability demo',
+      );
+    }
 
     if (!order) {
       throw new NotFoundException(`Order ${id} was not found`);
