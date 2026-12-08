@@ -43,8 +43,10 @@ import {
 import { AccessTokenGuard } from '../auth/guards/access-token.guard.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AccessTokenClaims } from '../auth/types/auth.types.js';
+import { createLayerLogger } from '../../observability/logger.js';
 
 const SSE_RETRY_MS = 1_500;
+const logger = createLayerLogger('orders.controller');
 
 @Controller('orders')
 @UseGuards(AccessTokenGuard)
@@ -63,6 +65,8 @@ export class OrdersController {
     @Body(new ZodValidationPipe(createOrderSchema))
     body: CreateOrderDto,
   ): Promise<OrderResponseDto> {
+    logger.info({ itemCount: body.items.length }, 'handling create order');
+
     const result = idempotencyKeySchema.safeParse(idempotencyKeyHeader);
 
     if (!result.success) {
@@ -110,6 +114,8 @@ export class OrdersController {
     @Param('id', new ZodValidationPipe(postgresBigintIdSchema))
     id: string,
   ): Promise<OrderResponseDto> {
+    logger.info({ orderId: id }, 'handling get order');
+
     const order = await this.ordersService.findById(id);
 
     if (!order) {

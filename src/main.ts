@@ -30,9 +30,11 @@ async function bootstrap() {
   const app = standalone
     ? await NestFactory.create(
         (await import('./k8s-app.module.js')).K8sAppModule,
-        { logger: false }
+        { logger: false },
       )
-    : await NestFactory.create((await import('./app.module.js')).AppModule, { logger: false });
+    : await NestFactory.create((await import('./app.module.js')).AppModule, {
+        logger: false,
+      });
 
   const bootstrapLogger = createLayerLogger('bootstrap');
 
@@ -70,7 +72,10 @@ async function bootstrap() {
     lifecycle.markNotReady();
 
     const forceTimer = setTimeout(() => {
-      bootstrapLogger.error({ drainMs }, 'drain timeout exceeded, forcing exit');
+      bootstrapLogger.error(
+        { drainMs },
+        'drain timeout exceeded, forcing exit',
+      );
       process.exit(1);
     }, drainMs + 10_000);
     forceTimer.unref();
