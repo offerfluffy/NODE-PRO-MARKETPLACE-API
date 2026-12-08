@@ -47,9 +47,12 @@ export class OrdersRepository {
       .orderBy('item.id', 'ASC')
       .getOne();
 
-    logger.info({ orderId: id, found: Boolean(order) }, 'queried order with items');
+    logger.info(
+      { orderId: id, found: Boolean(order) },
+      'queried order with items',
+    );
 
-    return order
+    return order;
   }
 
   async isOwnedByCustomer(id: string, customerId: string): Promise<boolean> {

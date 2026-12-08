@@ -60,11 +60,15 @@ async function main(): Promise<void> {
       headers: { ...authHeaders, traceparent: single.traceparent },
     });
     if (!singleRes.ok) {
-      throw new Error(`Single GET /orders/${orderId} returned ${singleRes.status}`);
+      throw new Error(
+        `Single GET /orders/${orderId} returned ${singleRes.status}`,
+      );
     }
 
     // 2. Burst of 8 parallel requests, each with its own traceparent
-    const burstTraces = Array.from({ length: BURST_SIZE }, () => makeTraceparent());
+    const burstTraces = Array.from({ length: BURST_SIZE }, () =>
+      makeTraceparent(),
+    );
     const burstResponses = await Promise.all(
       burstTraces.map((tp) =>
         fetch(`${app.baseUrl}/orders/${orderId}`, {
@@ -95,7 +99,9 @@ async function main(): Promise<void> {
 
     const singleLogs = logsForTrace(app.jsonLines, single.traceId);
     const singleLayers = new Set(
-      singleLogs.map((l) => l.layer).filter((x): x is string => typeof x === 'string'),
+      singleLogs
+        .map((l) => l.layer)
+        .filter((x): x is string => typeof x === 'string'),
     );
     const distinctTraceIds = new Set(singleLogs.map((l) => l.trace_id)).size;
 
