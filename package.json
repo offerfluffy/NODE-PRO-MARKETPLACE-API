@@ -60,7 +60,8 @@
     "demo:rollout": "node demo/demo-rollout.mjs",
     "demo:pdb": "node demo/demo-pdb.mjs",
     "demo:logs": "bash scripts/with-secrets.sh dev sh -c 'npm run build --silent && npm run build:demo --silent && node dist-demo/demo/demo-logs.js'",
-    "demo:metrics": "bash scripts/with-secrets.sh dev sh -c 'npm run build --silent && npm run build:demo --silent && node dist-demo/demo/demo-metrics.js'"
+    "demo:metrics": "bash scripts/with-secrets.sh dev sh -c 'npm run build --silent && npm run build:demo --silent && node dist-demo/demo/demo-metrics.js'",
+    "demo:trace": "bash scripts/with-secrets.sh dev sh -c 'npm run build --silent && npm run build:demo --silent && node dist-demo/demo/demo-trace.js'"
   },
   "keywords": [],
   "author": "",
