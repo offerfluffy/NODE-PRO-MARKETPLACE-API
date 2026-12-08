@@ -1356,6 +1356,58 @@ BuildKit secret і K8s `Secret` закривають різні загрози: 
 | `npm run demo:rollout`                  | `profile=hardened`, `requests=49483`, `ok=49483`, `failed=0`, `rollout-seconds=38.66`               |
 | `npm run demo:pdb`                      | `disruptionsAllowed=1` до демо; `healthy=3`, `minAvailable=2`, `evict-1=201`, `evict-2=429`          |
 
+## Observability
+
+Локальний стек спостережуваності розгорнуто в [observability/docker-compose.yml](observability/docker-compose.yml) на базі `grafana/otel-lgtm:latest` (порти `22900–22999`: Grafana `:22900`, Prometheus `:22901`, Tempo `:22904`, OTLP/HTTP `:22918`, healthcheck перевіряє всі три readiness-ендпоінти).
+
+Три сигнали корелюються через `trace_id` та `AsyncLocalStorage`:
+
+- **Logs ([src/observability/logger.ts](src/observability/logger.ts), [src/observability/request-context.ts](src/observability/request-context.ts), [src/observability/request-context.middleware.ts](src/observability/request-context.middleware.ts)):** Pino виводить лише JSON-рядки з `trace_id`, `span_id` (з активного OTel-спану), `layer` (`http`, `orders.controller`, `orders.service`, `orders.repo`), `userId`/`tenant`/`idempotencyKey` з `AsyncLocalStorage` (callback `res.on('finish')` привʼязаний через `AsyncResource.bind`). Чутливі поля (`authorization`, `cookie`, `password`, `token`, `secret`, `refreshToken` тощо) редагуються в `[REDACTED]` через `redact`.
+- **Metrics ([src/observability/metrics.ts](src/observability/metrics.ts), [src/observability/metrics.controller.ts](src/observability/metrics.controller.ts)):** `GET /metrics` віддає `http_requests_total` (Counter) та `http_request_duration_seconds` (Histogram) з лейблами `method`, `route`, `status`. Маршрут нормалізується через `normalizeRoute(req)` (`req.baseUrl + req.route.path`, наприклад `/orders/:id`), тому 100 різних ID не створюють нових серій у Prometheus (`series-after == series-before`).
+- **Traces ([src/observability/tracing.ts](src/observability/tracing.ts)):** OpenTelemetry `NodeSDK` підключається до завантаження застосунку через `node --import ./dist/observability/tracing.js dist/main.js` (ESM), автоінструментує `http`, `express` і `pg`, експортує спани по OTLP/HTTP у Tempo і завершується через `shutdownTracing()` під час graceful shutdown у [src/main.ts](src/main.ts).
+
+### Змінні середовища та джерела секретів
+
+Усі демо-команди (`demo:logs`, `demo:metrics`, `demo:trace`) запускаються через `scripts/with-secrets.sh`. У звичайному режимі скрипт підтягує секрети й конфігурацію з **Infisical**; коли грейдер або CI передає `SKIP_VAULT=1`, скрипт пропускає Infisical і використовує експортовані змінні оболонки (з локальними дефолтами). Окремий `.env`-файл не створюється, оскільки значення відрізняються між середовищами, а текстові `.env` на диску легко випадково закомітити або розкрити секрети.
+
+| Змінна | Джерело (звичайний запуск / `SKIP_VAULT=1`) | Приклад / дефолт | Призначення |
+| --- | --- | --- | --- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Infisical або shell export / дефолт | `http://127.0.0.1:22918` | OTLP/HTTP приймач трейсів у `otel-lgtm` |
+| `OTEL_SERVICE_NAME` | Infisical або shell export / дефолт | `marketplace-api` | Імʼя сервісу в ресурсі OTel та Tempo |
+| `PROMETHEUS_URL` | Infisical або shell export / дефолт | `http://127.0.0.1:22901` | Prometheus API у `otel-lgtm` |
+| `TRACE_API_URL` | Infisical або shell export / дефолт | `http://127.0.0.1:22904` | Tempo HTTP API для перевірки спанів у `demo:trace` |
+| `GRAFANA_USER` | Infisical або shell export / дефолт | `admin` | Логін Grafana (передається в `GF_SECURITY_ADMIN_USER`) |
+| `GRAFANA_PASSWORD` | Infisical або shell export / дефолт | `admin` | Пароль Grafana (передається в `GF_SECURITY_ADMIN_PASSWORD`) |
+
+### Вибір бакетів гістограми (`http_request_duration_seconds`)
+
+Обрано бакети `[0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5]` (від `5 мс` до `5 с`):
+
+- Нижня межа `5 мс` дає точну роздільність для швидких API/DB-запитів, не роздуваючи кількість часових серій у Prometheus.
+- Верхня межа `5 с` перекриває повільні запити так, щоб реальний трафік не потрапляв вище верхнього бакета (`above-top-bucket=0`). Якщо запити тривають довше верхньої межі, вони потрапляють лише в `+Inf`, і `histogram_quantile` не може інтерполювати хвіст — обрізає значення на верхній межі або повертає `+Inf`, приховуючи реальні затримки.
+
+### Grafana RED Dashboard (provisioning as code)
+
+Дашборд і джерело даних підключаються автоматично через volume-монтування в [observability/docker-compose.yml](observability/docker-compose.yml):
+
+- Datasource: [observability/grafana/provisioning/datasources/prometheus.yaml](observability/grafana/provisioning/datasources/prometheus.yaml) (`uid: marketplace-prometheus`, `url: http://127.0.0.1:9090`, `isDefault: false`).
+- Provider: [observability/grafana/provisioning/dashboards/red.yaml](observability/grafana/provisioning/dashboards/red.yaml) (`options.path: /var/lib/grafana/dashboards`).
+- Dashboard: [observability/grafana/dashboards/marketplace-red.json](observability/grafana/dashboards/marketplace-red.json) (`Marketplace API — RED`, 3 панелі):
+
+| Сигнал RED | Питання під час інциденту | PromQL |
+| --- | --- | --- |
+| **Rate** | Скільки запитів на секунду приймає кожен маршрут? | `sum by (route) (rate(http_requests_total[1m]))` |
+| **Errors** | Які маршрути віддають серверні `5xx` і з якою частотою? | `sum by (route) (rate(http_requests_total{status=~"5.."}[1m]))` |
+| **Duration (p95)** | Яка 95-та перцентиль затримки по маршрутах (95% запитів швидші за це значення, найповільніші 5% — не швидші)? | `histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket[1m])))` |
+
+### Виміряні результати демо (ДЗ #29)
+
+| Команда | Виміряний результат |
+| --- | --- |
+| `npm run demo:logs` | `non-json-lines=0`, `layers=4`, `distinct-trace-ids=1`, `trace-id-matches-header=1`, `burst=8`, `burst-trace-ids=8`, `burst-uneven=0`, `secret-req-logged=1`, `secret-in-logs=0` |
+| `npm run demo:metrics` | `sent-ok=110`, `sent-fail=10`, `counter-delta=120`, `errors-delta=10`, `above-top-bucket=0`, `series-before=5`, `series-after=5` |
+| `npm run demo:trace` | `spans=3`, `orphan-spans=0`, `trace-matches-header=1`, `trace-matches-log=1`, `span-status-error=1` |
+
 ## Grading
 
 The grader has no access to Infisical. `SKIP_VAULT=1` tells the same wrapper to
@@ -1480,4 +1532,62 @@ npm run demo:pdb
 
 # Teardown after grading:
 npm run destroy && npm run cluster:down
+```
+
+### Observability (HW #29)
+
+For HW #29, start the core app dependencies and the local `grafana/otel-lgtm` stack (ports `22900–22999`), export the local credentials with `SKIP_VAULT=1`, and run all three observability demos:
+
+```bash
+docker compose up -d --wait db pgbouncer redis-cache redis-queue rabbitmq
+docker compose -f observability/docker-compose.yml up -d --wait
+
+mkdir -p secrets
+printf '%s' 'app-v1-password' > secrets/db_password
+
+export SKIP_VAULT=1
+export PORT=3000
+export DB_URL=postgres://app_user@127.0.0.1:21120/shop
+export DB_PASSWORD_FILE=secrets/db_password
+export BROKER_URL=amqp://app:app@127.0.0.1:21140
+export REDIS_URL=redis://127.0.0.1:21150
+export REDIS_QUEUE_URL=redis://127.0.0.1:21160
+export STORAGE_ENDPOINT=http://127.0.0.1:21170
+export STORAGE_REGION=us-east-1
+export STORAGE_BUCKET=marketplace-files
+export STORAGE_ACCESS_KEY=hw26user
+export STORAGE_SECRET_KEY=hw26secretpass
+
+node -e '
+const {generateKeyPairSync}=require("node:crypto");
+const {writeFileSync}=require("node:fs");
+const pair=generateKeyPairSync("ec",{
+  namedCurve:"P-256",
+  privateKeyEncoding:{type:"pkcs8",format:"pem"},
+  publicKeyEncoding:{type:"spki",format:"pem"}
+});
+writeFileSync("/tmp/marketplace-auth-private.b64",Buffer.from(pair.privateKey).toString("base64"));
+writeFileSync("/tmp/marketplace-auth-public.b64",Buffer.from(pair.publicKey).toString("base64"));
+'
+export JWT_PRIVATE_KEY="$(cat /tmp/marketplace-auth-private.b64)"
+export JWT_PUBLIC_KEY="$(cat /tmp/marketplace-auth-public.b64)"
+export JWT_KID=grader-es256-1
+export REFRESH_TOKEN_PEPPER="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64"))')"
+
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:22918
+export OTEL_SERVICE_NAME=marketplace-api
+export PROMETHEUS_URL=http://127.0.0.1:22901
+export TRACE_API_URL=http://127.0.0.1:22904
+export GRAFANA_USER=admin
+export GRAFANA_PASSWORD=admin
+
+npm ci
+npx tsc --noEmit
+npm run demo:logs
+npm run demo:metrics
+npm run demo:trace
+
+# Grafana RED dashboard: http://127.0.0.1:22900 (admin / admin)
+# Teardown after grading:
+docker compose -f observability/docker-compose.yml down
 ```

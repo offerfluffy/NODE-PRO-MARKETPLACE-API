@@ -14,6 +14,7 @@ services:
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     volumes:
+      - ./prometheus.yaml:/otel-lgtm/prometheus.yaml:ro
       - ./grafana/provisioning/datasources/prometheus.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/marketplace-prometheus.yaml:ro
       - ./grafana/provisioning/dashboards/red.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/marketplace-red.yaml:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
