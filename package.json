@@ -58,7 +58,8 @@
     "destroy": "bash scripts/with-secrets.sh dev bash scripts/pulumi-destroy.sh",
     "demo:image": "node demo/demo-image.mjs",
     "demo:rollout": "node demo/demo-rollout.mjs",
-    "demo:pdb": "node demo/demo-pdb.mjs"
+    "demo:pdb": "node demo/demo-pdb.mjs",
+    "demo:logs": "bash scripts/with-secrets.sh dev sh -c 'npm run build --silent && npm run build:demo --silent && node dist-demo/demo/demo-logs.js'"
   },
   "keywords": [],
   "author": "",
