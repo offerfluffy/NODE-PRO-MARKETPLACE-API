@@ -87,10 +87,7 @@ export function analyzeSpans(
       orphanSpans += 1;
     }
 
-    if (
-      span.status?.code === 2 ||
-      span.status?.code === 'STATUS_CODE_ERROR'
-    ) {
+    if (span.status?.code === 2 || span.status?.code === 'STATUS_CODE_ERROR') {
       hasErrorStatus = true;
     }
   }

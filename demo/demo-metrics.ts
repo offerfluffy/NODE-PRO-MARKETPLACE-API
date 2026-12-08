@@ -21,9 +21,10 @@ function parsePromSamples(text: string): PromSample[] {
   for (const rawLine of text.split('\n')) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
-    const match = /^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{([^}]*)\})?\s+([0-9eE.+\-]+)$/.exec(
-      line,
-    );
+    const match =
+      /^([a-zA-Z_:][a-zA-Z0-9_:]*)(?:\{([^}]*)\})?\s+([0-9eE.+\-]+)$/.exec(
+        line,
+      );
     if (!match) continue;
     const [, name, labelStr = '', valueStr] = match;
     const labels: Record<string, string> = {};
