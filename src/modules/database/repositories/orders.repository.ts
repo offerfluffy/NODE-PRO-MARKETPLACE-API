@@ -1,5 +1,6 @@
 import { DataSource, Repository } from 'typeorm';
 import { Order, OrderStatus } from '../entities/order.entity.js';
+import { createLayerLogger } from '../../../observability/logger.js';
 
 export type CreateOrderInput = {
   customerId: string;
@@ -7,6 +8,8 @@ export type CreateOrderInput = {
   totalAmountCents: number;
   idempotencyKey: string;
 };
+
+const logger = createLayerLogger('orders.repo');
 
 export class OrdersRepository {
   private readonly orders: Repository<Order>;
@@ -35,7 +38,7 @@ export class OrdersRepository {
   }
 
   async findByIdWithItems(id: string): Promise<Order | null> {
-    return this.orders
+    const order = await this.orders
       .createQueryBuilder('purchase')
       .innerJoinAndSelect('purchase.customer', 'customer')
       .leftJoinAndSelect('purchase.items', 'item')
@@ -43,6 +46,13 @@ export class OrdersRepository {
       .where('purchase.id = :id', { id })
       .orderBy('item.id', 'ASC')
       .getOne();
+
+    logger.info(
+      { orderId: id, found: Boolean(order) },
+      'queried order with items',
+    );
+
+    return order;
   }
 
   async isOwnedByCustomer(id: string, customerId: string): Promise<boolean> {

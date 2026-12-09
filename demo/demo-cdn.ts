@@ -56,7 +56,12 @@ async function main(): Promise<void> {
     });
 
     // 2. Direct anonymous GET to storage must fail with 403 (private bucket)
-    const directUrl = buildDirectObjectUrl({ endpoint, region, bucket, key: v1.key });
+    const directUrl = buildDirectObjectUrl({
+      endpoint,
+      region,
+      bucket,
+      key: v1.key,
+    });
     const directRes = await fetch(directUrl, {
       signal: AbortSignal.timeout(5_000),
     });
@@ -69,7 +74,9 @@ async function main(): Promise<void> {
     const missBody = await missRes.text();
     const missCacheHeader = missRes.headers.get('x-cache')?.toUpperCase() ?? '';
     if (missCacheHeader !== 'MISS') {
-      throw new Error(`Expected first edge request X-Cache=MISS, got "${missCacheHeader}"`);
+      throw new Error(
+        `Expected first edge request X-Cache=MISS, got "${missCacheHeader}"`,
+      );
     }
 
     // 4. Second GET through edge -> HIT (served from cache because origin set Cache-Control)
@@ -101,7 +108,8 @@ async function main(): Promise<void> {
     });
     const v2Body = await v2Res.text();
 
-    const contentChanged: 0 | 1 = v2Body === CSS_V2 && v2Body !== missBody ? 1 : 0;
+    const contentChanged: 0 | 1 =
+      v2Body === CSS_V2 && v2Body !== missBody ? 1 : 0;
 
     const metrics: CdnDemoMetrics = {
       direct: directRes.status,
@@ -138,7 +146,10 @@ function buildDirectObjectUrl(params: {
   return `https://${params.bucket}.s3.${params.region}.amazonaws.com/${params.key}`;
 }
 
-function createS3Client(region: string, endpoint: string | undefined): S3Client {
+function createS3Client(
+  region: string,
+  endpoint: string | undefined,
+): S3Client {
   return new S3Client({
     region,
     endpoint,

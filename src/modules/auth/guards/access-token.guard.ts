@@ -7,6 +7,7 @@ import {
 import type { AuthenticatedRequest } from '../types/auth-request.js';
 import { AuthTokenService } from '../services/auth-token.service.js';
 import { AccessDenylistService } from '../services/access-denylist.service.js';
+import { setRequestContextFields } from '../../../observability/request-context.js';
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {
@@ -36,6 +37,8 @@ export class AccessTokenGuard implements CanActivate {
       }
 
       request.auth = claims;
+
+      setRequestContextFields({ userId: claims.sub });
 
       return true;
     } catch {

@@ -8,6 +8,7 @@ import { CheckoutService } from './checkout/index.js';
 import { OrderStatus } from '../../database/entities/order.entity.js';
 import { OrderEventsService } from '../realtime/order-events.service.js';
 import { ProductCardCacheService } from '../../products/services/product-card-cache.service.js';
+import { createLayerLogger } from '../../../observability/logger.js';
 
 export type CreateOrderCommand = {
   customerId: string;
@@ -17,6 +18,8 @@ export type CreateOrderCommand = {
     quantity: number;
   }>;
 };
+
+const logger = createLayerLogger('orders.service');
 
 @Injectable()
 export class OrdersService {
@@ -28,6 +31,8 @@ export class OrdersService {
   ) {}
 
   async findById(id: string): Promise<OrderResponseDto | null> {
+    logger.info({ orderId: id }, 'fetching order');
+
     const order = await this.ordersRepository.findByIdWithItems(id);
 
     if (!order) {
@@ -48,6 +53,8 @@ export class OrdersService {
   }
 
   async create(input: CreateOrderCommand): Promise<OrderResponseDto> {
+    logger.info({ itemCount: input.items.length }, 'creating order');
+
     const checkout = await this.checkoutService.checkout(input);
 
     const productIds = new Set(checkout.items.map((item) => item.productId));
