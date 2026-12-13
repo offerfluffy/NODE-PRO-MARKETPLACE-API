@@ -1,3 +1,8 @@
-import { budget } from "./budget";
-
-export const budgetName = budget.name
+export { budgetName } from "./budget";
+export {
+  vpcId,
+  publicSubnetIds,
+  privateSubnetIds,
+  albSecurityGroupId,
+  rdsSecurityGroupId,
+} from "./network";
