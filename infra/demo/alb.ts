@@ -54,6 +54,7 @@ export function createAlb(
       enabled: true, // required for Lambda targets (off by default!)
       path: "/health",
       matcher: "200",
+      timeout: 5, // Lambda TG default timeout is 30s, which must be < interval
       interval: 15,
       healthyThreshold: 2,
       unhealthyThreshold: 2,

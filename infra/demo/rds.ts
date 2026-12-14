@@ -11,7 +11,12 @@ export function createRds(
     allocatedStorage: 20, storageType: "gp3", storageEncrypted: true,
     multiAz: true, backupRetentionPeriod: 1, publiclyAccessible: false,
     dbSubnetGroupName: subnetGroup.name, vpcSecurityGroupIds: [rdsSecurityGroupId],
-    dbName: "marketplace", username: "appuser", password: process.env.POSTGRES_PASSWORD,
+    dbName: "marketplace", username: "appuser",
+    password: pulumi.secret(
+      process.env.RDS_PASSWORD ?? process.env.DB_PASSWORD ?? (() => {
+        throw new Error("Missing DB_PASSWORD (or RDS_PASSWORD) from Infisical");
+      })(),
+    ),
     skipFinalSnapshot: true, deletionProtection: false
   })
 
