@@ -64,7 +64,7 @@ jobs:
           fi
 
           echo "=== Primary region check: $R ==="
-          STATE_LEFT=$(pulumi stack export | jq '[.deployment.resources[]|select(.type|startswith("aws:"))]|length')
+          STATE_LEFT=$(pulumi stack export | jq '[(.deployment.resources // [])[]|select(.type|startswith("aws:"))]|length')
           TAGGED_LEFT=$(aws resourcegroupstaggingapi get-resources --region "$R" \
             --tag-filters Key=Project,Values=nodejs-pro-hw31 Key=Stack,Values=demo \
             --query 'length(ResourceTagMappingList)' --output text)
