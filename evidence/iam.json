@@ -41,7 +41,10 @@
         "Value": "pulumi"
       }
     ],
-    "RoleLastUsed": {}
+    "RoleLastUsed": {
+      "LastUsedDate": "2026-12-14T15:48:21+00:00",
+      "Region": "eu-north-1"
+    }
   },
   "inlinePolicy": {
     "RoleName": "hw31-base-ci-teardown-role-969e779",
@@ -97,6 +100,7 @@
             "lambda:ListVersionsByFunction",
             "iam:GetRole",
             "iam:DeleteRole",
+            "iam:ListInstanceProfilesForRole",
             "iam:ListAttachedRolePolicies",
             "iam:DetachRolePolicy",
             "iam:ListRolePolicies",
