@@ -19,7 +19,7 @@
               "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
             },
             "StringLike": {
-              "token.actions.githubusercontent.com:sub": "repo:offerfluffy/NODE-PRO-MARKETPLACE-API:*"
+              "token.actions.githubusercontent.com:sub": "repo:offerfluffy@126505100/NODE-PRO-MARKETPLACE-API@1360085378:*"
             }
           }
         }
