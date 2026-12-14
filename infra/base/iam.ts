@@ -75,6 +75,7 @@ const teardownPolicy = new aws.iam.RolePolicy("hw31-base-ci-teardown-policy", {
           "lambda:ListVersionsByFunction",
           "iam:GetRole",
           "iam:DeleteRole",
+          "iam:ListInstanceProfilesForRole",
           "iam:ListAttachedRolePolicies",
           "iam:DetachRolePolicy",
           "iam:ListRolePolicies",
