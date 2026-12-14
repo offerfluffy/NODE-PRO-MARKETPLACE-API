@@ -1591,3 +1591,95 @@ npm run demo:trace
 # Teardown after grading:
 docker compose -f observability/docker-compose.yml down
 ```
+
+---
+
+## AWS
+
+смуга: основна
+teardown-run: https://github.com/offerfluffy/NODE-PRO-MARKETPLACE-API/actions/runs/49328917773
+регіон: `eu-north-1` (Стокгольм — домашній регіон AWS Free Plan, зафіксований у `Pulumi.<stack>.yaml`; `us-east-1` явно заблокований AWS Free Plan SCP).
+
+Pulumi-програми знаходяться в `infra/base` (стек `base`, $0/год: бюджет, VPC, 2 public + 2 private підмережі у 2 AZ, IGW, route tables, 2 SG, IAM OIDC-роль) та `infra/demo` (стек `demo`, погодинні ресурси: RDS Multi-AZ instance, Internet-facing ALB + Lambda target, опційний NAT за прапорцем `hw31:withNat`). Усі npm-скрипти (`up:base`, `up:demo`, `destroy:demo`, `destroy:base`, `demo:failover`, `demo:nat`, `demo:alb`) визначені у **кореневому `package.json`** і запускаються через `scripts/with-secrets.sh`.
+
+> Примітка щодо `demo:failover` (`D2`): `failover-seconds=552` вийшло за типові `60–120` секунд через затримку оновлення метаданих поля `AvailabilityZone` у контрол-плейні AWS RDS (`describe-db-instances`), хоча сама подія failover у `describe-events` завершилась за ~39–68 секунд (`eu-north-1b -> eu-north-1a`).
+
+### Таблиця погодинної вартості (`eu-north-1`, 730 год/міс)
+
+Знімок прайс-листів AWS для регіону **`eu-north-1` (Стокгольм)** на **14.12.2026** (конвенція місяця = **730 годин**):
+
+| Ресурс | Ставка (`eu-north-1`) | За 730 год (місяць) | Примітка |
+|---|---|---|---|
+| Application Load Balancer (ALB) | `$0.02395 / год` | `$17.48` | Партіальна година білиться як повна |
+| RDS `db.t4g.micro` PostgreSQL Multi-AZ instance | `$0.03293 / год` | `$24.04` | Посекундно, мінімум 10 хв |
+| RDS Storage `gp3` 20 GiB (Multi-AZ) | `$0.242 / GiB-міс × 20` | `$4.84` | Подвоюється під standby |
+| Public IPv4 × 2 (під ALB) | `$0.00500 / год × 2` | `$7.30` | Однакова ціна в усіх регіонах; idle EIP коштує стільки ж |
+| Lambda target (`nodejs22.x`) | `$0.00` | `$0.00` | У межах безкоштовного 1M запитів/міс |
+| ALB LCU (припущення для навчального трафіку) | — | `$0.29` | Припущення, не фіксована ставка |
+| **Разом (стек `demo`, без NAT)** | **`$0.07390 / год`** | **`$53.95`** | **4 год = `$0.30` · 1 доба (24 год) = `$1.77`** |
+
+- Одноразова вправа `demo:nat`: NAT Gateway жив **4 хвилини** (`nat-minutes=4`), але тарифікується як **1 повна година** (`nat-billed-hours=1`): `$0.046/год` + `$0.005/год` за EIP = **`$0.051`**.
+- Акаунт працює на **AWS Free Plan** ($100 кредитів, без апгрейду на Paid і без AWS Organizations/Control Tower).
+
+### IAM OIDC-роль і політика дозволів (least privilege, без `"*"` у `Action`)
+
+Роль `hw31-base-ci-teardown-role-969e779` використовує GitHub OIDC (`token.actions.githubusercontent.com`, `aud=sts.amazonaws.com`, `sub=repo:offerfluffy@126505100/NODE-PRO-MARKETPLACE-API@1360085378:*`) — жодних довгоживучих AWS-ключів у GitHub Secrets.
+
+Дозволи inline-політики `hw31-base-ci-teardown-policy-6a6f225`:
+- `tag:GetResources` — перевірка `tagged-resources-left` через Resource Groups Tagging API після `pulumi destroy`.
+- `rds:DescribeDBInstances`, `rds:DeleteDBInstance`, `rds:DescribeDBSubnetGroups`, `rds:DeleteDBSubnetGroup`, `rds:ListTagsForResource` — видалення RDS-інстансу та DB Subnet Group у `pulumi destroy` і перевірка `rds-left=0`.
+- `elasticloadbalancing:DescribeLoadBalancers`, `DeleteLoadBalancer`, `DescribeTargetGroups`, `DeleteTargetGroup`, `DescribeListeners`, `DeleteListener`, `DescribeTags`, `DescribeTargetHealth`, `DescribeLoadBalancerAttributes`, `DescribeTargetGroupAttributes`, `DeregisterTargets` — видалення ALB, Target Group і Listener у `pulumi destroy` і перевірка `alb-left=0`.
+- `lambda:GetFunction`, `GetFunctionCodeSigningConfig`, `DeleteFunction`, `GetPolicy`, `RemovePermission`, `ListVersionsByFunction` — видалення Lambda-цілі та її invoke-дозволу в `pulumi destroy`.
+- `iam:GetRole`, `DeleteRole`, `ListInstanceProfilesForRole`, `ListAttachedRolePolicies`, `DetachRolePolicy`, `ListRolePolicies`, `DeleteRolePolicy` — видалення execution-ролі Lambda під час `pulumi destroy`.
+- `ec2:DescribeNatGateways`, `DeleteNatGateway`, `DescribeAddresses`, `ReleaseAddress`, `DescribeNetworkInterfaces`, `DescribeSubnets`, `DescribeVpcs`, `DescribeSecurityGroups`, `DescribeRouteTables`, `DeleteRoute` — видалення тимчасового NAT/EIP (якщо залишились) і перевірки `nat-left=0`, `eip-left=0`.
+
+#### Вивід `aws iam simulate-principal-policy` (позитивний + негативний прогін)
+
+Оскільки Free Plan SCP обмежує регіональні виклики домашнім регіоном `eu-north-1`, у симуляцію передано контекст `aws:RequestedRegion=eu-north-1`:
+
+```json
+// Позитивний тест: rds:DescribeDBInstances -> allowed
+{
+    "EvaluationResults": [
+        {
+            "EvalActionName": "rds:DescribeDBInstances",
+            "EvalResourceName": "*",
+            "EvalDecision": "allowed",
+            "MatchedStatements": [
+                {
+                    "SourcePolicyId": "role_hw31-base-ci-teardown-role-969e779_hw31-base-ci-teardown-policy-6a6f225",
+                    "SourcePolicyType": "IAM Policy"
+                }
+            ],
+            "OrganizationsDecisionDetail": { "AllowedByOrganizations": true }
+        }
+    ]
+}
+
+// Негативний тест: s3:CreateBucket -> implicitDeny
+{
+    "EvaluationResults": [
+        {
+            "EvalActionName": "s3:CreateBucket",
+            "EvalResourceName": "*",
+            "EvalDecision": "implicitDeny",
+            "MatchedStatements": [],
+            "OrganizationsDecisionDetail": { "AllowedByOrganizations": true }
+        }
+    ]
+}
+```
+
+### RDS Multi-AZ проти мого стека з #15
+
+У ДЗ #15 я самостійно підіймав і звʼязував `primary + replica + PgBouncer + backup.sh`.
+- **Що забирає на себе AWS RDS Multi-AZ:** керування звʼязкою `primary + standby` у двох різних AZ із синхронною реплікацією, автоматичний failover і перемикання DNS-ендпоінта, автоматичні щоденні бекапи (`backupRetentionPeriod` + point-in-time recovery замість `backup.sh`), оновлення ОС/PostgreSQL та шифрування диска (`storageEncrypted: true`).
+- **Що лишається на мені:** керування самою базою — схема, міграції, індекси, повільні запити, перевірка реального відновлення з бекапів (restore drill), а також connection pooling (`PgBouncer` або пул у застосунку — RDS Multi-AZ *instance* не має вбудованого PgBouncer, для пулінгу в AWS потрібен окремий платний RDS Proxy; standby у Multi-AZ instance також не обслуговує read-трафік).
+
+### AWS KMS і сховище секретів із #11
+
+AWS KMS — це **не заміна** сховищу секретів (Infisical з ДЗ #11), а криптографічний шар **під ним**: Infisical зберігає й видає застосунку змінні середовища (`DB_PASSWORD`, `JWT_PRIVATE_KEY`, `AWS_*`), тоді як KMS зберігає кореневий ключ, яким шифрується сам `ENCRYPTION_KEY` (або диск бази даних через безкоштовний AWS-managed key `aws/rds`). Власний customer-managed key (CMK) ми навмисно не створювали: він коштує `$1/міс` і має обовʼязкове вікно очікування видалення 7–30 днів, тобто не зникає в день `pulumi destroy`.
+
+### Бекенд стану Pulumi: чому не `file://` із #28
+
+У ДЗ #28 стан Pulumi зберігався локально у `file://$PWD/.pulumi` на моїй машині. У ДЗ #31 використовується віддалений бекенд **Pulumi Cloud** (Individual — `$0`), тому що `teardown.yml` виконується в одноразовому воркері GitHub Actions, який фізично не має доступу до мого ноутбука; а комітити локальний стейт у git небезпечно (витік секретів/метаданих) і безглуздо, бо `pulumi destroy` у CI оновив би файл лише всередині тимчасової VM раннера.
