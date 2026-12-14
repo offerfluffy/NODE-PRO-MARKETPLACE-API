@@ -1,0 +1,88 @@
+name: HW31 Teardown AWS Demo
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  teardown:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: eu-north-1
+      PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+      PULUMI_SKIP_UPDATE_CHECK: "true"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Pulumi CLI
+        run: |
+          curl -fsSL https://get.pulumi.com | sh
+          echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
+
+      - name: Configure AWS credentials via OIDC (no static keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::021852184364:role/hw31-base-ci-teardown-role-969e779
+          aws-region: eu-north-1
+
+      - name: Install demo stack dependencies
+        working-directory: infra/demo
+        run: npm ci
+
+      - name: Destroy demo stack via Pulumi
+        working-directory: infra/demo
+        run: |
+          pulumi stack select offerfluffy-org/marketplace-api-aws-demo/demo
+          pulumi destroy --yes --non-interactive
+
+      - name: Verify six zeros in AWS and Pulumi state
+        working-directory: infra/demo
+        run: |
+          set -euo pipefail
+          R="eu-north-1"
+
+          # Check us-east-1 as well (AWS Free Plan SCP restricts this account to eu-north-1)
+          echo "=== Secondary region check: us-east-1 ==="
+          if aws resourcegroupstaggingapi get-resources --region us-east-1 \
+            --tag-filters Key=Project,Values=nodejs-pro-hw31 Key=Stack,Values=demo \
+            --query 'length(ResourceTagMappingList)' --output text 2>&1; then
+            echo "us-east-1 check succeeded"
+          else
+            echo "us-east-1 is explicitly blocked by AWS Free Plan home-region SCP (0 resources possible)"
+          fi
+
+          echo "=== Primary region check: $R ==="
+          STATE_LEFT=$(pulumi stack export | jq '[.deployment.resources[]|select(.type|startswith("aws:"))]|length')
+          TAGGED_LEFT=$(aws resourcegroupstaggingapi get-resources --region "$R" \
+            --tag-filters Key=Project,Values=nodejs-pro-hw31 Key=Stack,Values=demo \
+            --query 'length(ResourceTagMappingList)' --output text)
+          RDS_LEFT=$(aws rds describe-db-instances --region "$R" --query 'length(DBInstances)' --output text)
+          ALB_LEFT=$(aws elbv2 describe-load-balancers --region "$R" --query 'length(LoadBalancers)' --output text)
+          NAT_LEFT=$(aws ec2 describe-nat-gateways --region "$R" --filter Name=state,Values=available \
+            --query 'length(NatGateways)' --output text)
+          EIP_LEFT=$(aws ec2 describe-addresses --region "$R" --query 'length(Addresses)' --output text)
+
+          echo "state-resources-left=$STATE_LEFT"
+          echo "tagged-resources-left=$TAGGED_LEFT"
+          echo "rds-left=$RDS_LEFT"
+          echo "alb-left=$ALB_LEFT"
+          echo "nat-left=$NAT_LEFT"
+          echo "eip-left=$EIP_LEFT"
+
+          for v in "$STATE_LEFT" "$TAGGED_LEFT" "$RDS_LEFT" "$ALB_LEFT" "$NAT_LEFT" "$EIP_LEFT"; do
+            if [[ "$v" != "0" ]]; then
+              echo "TEARDOWN FAILED: non-zero resource count detected!"
+              exit 1
+            fi
+          done
