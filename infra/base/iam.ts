@@ -16,7 +16,7 @@ const teardownRole = new aws.iam.Role("hw31-base-ci-teardown-role", {
       Principal: { Federated: oidcProvider.arn },
       Condition: {
         StringEquals: { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
-        StringLike: { "token.actions.githubusercontent.com:sub": "repo:offerfluffy/HW-09:*" }
+        StringLike: { "token.actions.githubusercontent.com:sub": "repo:offerfluffy/NODE-PRO-MARKETPLACE-API:*" }
       }
     }]
   })
