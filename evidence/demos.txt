@@ -1,0 +1,9 @@
+alb-dns=hw31-demo-alb-b2bdbfc-1245267029.eu-north-1.elb.amazonaws.com
+http-code=200
+target-state=healthy
+nat-minutes=4
+nat-billed-hours=1
+az-before=eu-north-1b
+az-after=eu-north-1a
+failover-seconds=552
+event=The user requested a failover of the DB instance. 
