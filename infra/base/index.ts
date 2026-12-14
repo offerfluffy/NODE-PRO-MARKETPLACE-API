@@ -6,3 +6,8 @@ export {
   albSecurityGroupId,
   rdsSecurityGroupId,
 } from "./network";
+export {
+  teardownRoleArn,
+  teardownRoleName,
+  teardownPolicyName,
+} from "./iam";
