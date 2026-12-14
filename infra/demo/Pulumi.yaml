@@ -1,0 +1,6 @@
+name: marketplace-api-aws-demo
+runtime:
+  name: nodejs
+  options:
+    typescript: true
+description: AWS infrastructure for marketplace-api (HW #31)

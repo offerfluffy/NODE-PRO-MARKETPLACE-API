@@ -1,0 +1,9 @@
+config:
+  aws:region: eu-north-1
+  aws:defaultTags:
+    tags:
+      Project: nodejs-pro-hw31
+      Stack: demo
+      ManagedBy: pulumi
+  hw31:budgetEmail: kyrylo.sheludchenko@gmail.com
+  hw31:withNat: "false"

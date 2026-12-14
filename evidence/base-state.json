@@ -1,0 +1,2484 @@
+{
+    "version": 3,
+    "deployment": {
+        "manifest": {
+            "time": "2026-12-14T10:02:04.602977318Z",
+            "magic": "",
+            "version": ""
+        },
+        "secrets_providers": {
+            "type": "service",
+            "state": {
+                "url": "https://api.pulumi.com",
+                "owner": "offerfluffy-org",
+                "project": "marketplace-api-aws-base",
+                "stack": "base"
+            }
+        },
+        "resources": [
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "custom": false,
+                "type": "pulumi:pulumi:Stack",
+                "outputs": {
+                    "albSecurityGroupId": "sg-00347b0c4fd5039c0",
+                    "budgetName": "hw31-base-monthly-budget-b24879f",
+                    "privateSubnetIds": [
+                        "subnet-0868e4bcc338990a1",
+                        "subnet-08943f4df96b5e1fa"
+                    ],
+                    "publicSubnetIds": [
+                        "subnet-03b75a639e350b0af",
+                        "subnet-018301bc431081b0e"
+                    ],
+                    "rdsSecurityGroupId": "sg-0ef7d33e9d7a8255a",
+                    "teardownPolicyName": "hw31-base-ci-teardown-policy-6a6f225",
+                    "teardownRoleArn": "arn:aws:iam::021852184364:role/hw31-base-ci-teardown-role-969e779",
+                    "teardownRoleName": "hw31-base-ci-teardown-role-969e779",
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "created": "2026-12-14T10:01:39.571973Z",
+                "modified": "2026-12-14T10:01:39.571973Z",
+                "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#39,19",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1582,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#59,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#39,19"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#605,38"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0",
+                "custom": true,
+                "id": "dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "type": "pulumi:providers:aws",
+                "inputs": {
+                    "__internal": {},
+                    "defaultTags": "{\"tags\":{\"ManagedBy\":\"pulumi\",\"Project\":\"nodejs-pro-hw31\",\"Stack\":\"base\"}}",
+                    "region": "eu-north-1",
+                    "skipCredentialsValidation": "false",
+                    "skipRegionValidation": "true",
+                    "version": "7.56.0"
+                },
+                "outputs": {
+                    "defaultTags": "{\"tags\":{\"ManagedBy\":\"pulumi\",\"Project\":\"nodejs-pro-hw31\",\"Stack\":\"base\"}}",
+                    "region": "eu-north-1",
+                    "skipCredentialsValidation": "false",
+                    "skipRegionValidation": "true",
+                    "version": "7.56.0"
+                },
+                "created": "2026-12-14T10:01:43.403146Z",
+                "modified": "2026-12-14T10:01:43.403146Z"
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:iam/openIdConnectProvider:OpenIdConnectProvider::hw31-base-github-oidc",
+                "custom": true,
+                "id": "arn:aws:iam::021852184364:oidc-provider/token.actions.githubusercontent.com",
+                "type": "aws:iam/openIdConnectProvider:OpenIdConnectProvider",
+                "inputs": {
+                    "__defaults": [],
+                    "clientIdLists": [
+                        "sts.amazonaws.com"
+                    ],
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "thumbprintLists": [
+                        "6938fd4d98bab03faadb97b34396831e3780aea1"
+                    ],
+                    "url": "https://token.actions.githubusercontent.com"
+                },
+                "outputs": {
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "clientIdLists": {
+                                    "arr": {}
+                                },
+                                "tagsAll": {
+                                    "map": {}
+                                },
+                                "thumbprintLists": {
+                                    "arr": {}
+                                }
+                            },
+                            "renamed": {
+                                "clientIdLists": "client_id_list",
+                                "thumbprintLists": "thumbprint_list"
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:iam::021852184364:oidc-provider/token.actions.githubusercontent.com",
+                    "clientIdLists": [
+                        "sts.amazonaws.com"
+                    ],
+                    "id": "arn:aws:iam::021852184364:oidc-provider/token.actions.githubusercontent.com",
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "thumbprintLists": [
+                        "6938fd4d98bab03faadb97b34396831e3780aea1"
+                    ],
+                    "url": "token.actions.githubusercontent.com"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "clientIdLists": [],
+                    "thumbprintLists": [],
+                    "url": []
+                },
+                "created": "2026-12-14T10:01:44.856514Z",
+                "modified": "2026-12-14T10:01:44.856514Z",
+                "sourcePosition": "project:///iam.ts#4,22",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/iam/openIdConnectProvider.ts#150,9"
+                    },
+                    {
+                        "sourcePosition": "project:///iam.ts#4,22"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#9,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc",
+                "custom": true,
+                "id": "vpc-052affbf87ff85ee6",
+                "type": "aws:ec2/vpc:Vpc",
+                "inputs": {
+                    "__defaults": [],
+                    "cidrBlock": "10.31.0.0/16",
+                    "enableDnsHostnames": true,
+                    "enableDnsSupport": true,
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    }
+                },
+                "outputs": {
+                    "__meta": "{\"schema_version\":\"1\"}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "networkFirewallAssociations": {
+                                    "arr": {}
+                                },
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            },
+                            "renamed": {
+                                "networkFirewallAssociations": "network_firewall_association"
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:vpc/vpc-052affbf87ff85ee6",
+                    "assignGeneratedIpv6CidrBlock": false,
+                    "cidrBlock": "10.31.0.0/16",
+                    "defaultNetworkAclId": "acl-01f81c2c11d0f7cc2",
+                    "defaultRouteTableId": "rtb-018d1fd407f4706eb",
+                    "defaultSecurityGroupId": "sg-0959548d8f7629838",
+                    "dhcpOptionsId": "dopt-0e29bcb348496e5a7",
+                    "enableDnsHostnames": true,
+                    "enableDnsSupport": true,
+                    "enableNetworkAddressUsageMetrics": false,
+                    "id": "vpc-052affbf87ff85ee6",
+                    "instanceTenancy": "default",
+                    "ipv4IpamPoolId": null,
+                    "ipv4NetmaskLength": null,
+                    "ipv6AssociationId": "",
+                    "ipv6CidrBlock": "",
+                    "ipv6CidrBlockNetworkBorderGroup": "",
+                    "ipv6IpamPoolId": "",
+                    "ipv6NetmaskLength": 0,
+                    "mainRouteTableId": "rtb-018d1fd407f4706eb",
+                    "networkFirewallAssociations": [],
+                    "ownerId": "021852184364",
+                    "region": "eu-north-1",
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    }
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "cidrBlock": [],
+                    "enableDnsHostnames": [],
+                    "enableDnsSupport": []
+                },
+                "created": "2026-12-14T10:01:46.409711Z",
+                "modified": "2026-12-14T10:01:46.409711Z",
+                "sourcePosition": "project:///network.ts#6,13",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/vpc.ts#288,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#6,13"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:iam/role:Role::hw31-base-ci-teardown-role",
+                "custom": true,
+                "id": "hw31-base-ci-teardown-role-969e779",
+                "type": "aws:iam/role:Role",
+                "inputs": {
+                    "__defaults": [
+                        "maxSessionDuration",
+                        "name",
+                        "path"
+                    ],
+                    "assumeRolePolicy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Principal\":{\"Federated\":\"arn:aws:iam::021852184364:oidc-provider/token.actions.githubusercontent.com\"},\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\"},\"StringLike\":{\"token.actions.githubusercontent.com:sub\":\"repo:offerfluffy/HW-09:*\"}}}]}",
+                    "maxSessionDuration": 3600,
+                    "name": "hw31-base-ci-teardown-role-969e779",
+                    "path": "/",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    }
+                },
+                "outputs": {
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "inlinePolicies": {
+                                    "arr": {}
+                                },
+                                "managedPolicyArns": {
+                                    "arr": {}
+                                },
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            },
+                            "renamed": {
+                                "inlinePolicies": "inline_policy"
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:iam::021852184364:role/hw31-base-ci-teardown-role-969e779",
+                    "assumeRolePolicy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\"},\"StringLike\":{\"token.actions.githubusercontent.com:sub\":\"repo:offerfluffy/HW-09:*\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::021852184364:oidc-provider/token.actions.githubusercontent.com\"}}],\"Version\":\"2012-10-17\"}",
+                    "createDate": "2026-12-14T10:01:46Z",
+                    "description": "",
+                    "forceDetachPolicies": false,
+                    "id": "hw31-base-ci-teardown-role-969e779",
+                    "inlinePolicies": [],
+                    "managedPolicyArns": [],
+                    "maxSessionDuration": 3600,
+                    "name": "hw31-base-ci-teardown-role-969e779",
+                    "namePrefix": "",
+                    "path": "/",
+                    "permissionsBoundary": "",
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "uniqueId": "AROAQKFT534WDTP3POLGZ"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:iam/openIdConnectProvider:OpenIdConnectProvider::hw31-base-github-oidc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "assumeRolePolicy": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:iam/openIdConnectProvider:OpenIdConnectProvider::hw31-base-github-oidc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:46.7788Z",
+                "modified": "2026-12-14T10:01:46.7788Z",
+                "sourcePosition": "project:///iam.ts#11,22",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/iam/role.ts#359,9"
+                    },
+                    {
+                        "sourcePosition": "project:///iam.ts#11,22"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#9,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/internetGateway:InternetGateway::hw31-base-igw",
+                "custom": true,
+                "id": "igw-09a1285fd781fdeed",
+                "type": "aws:ec2/internetGateway:InternetGateway",
+                "inputs": {
+                    "__defaults": [],
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":1200000000000,\"delete\":1200000000000,\"update\":1200000000000}}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:internet-gateway/igw-09a1285fd781fdeed",
+                    "id": "igw-09a1285fd781fdeed",
+                    "ownerId": "021852184364",
+                    "region": "eu-north-1",
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:47.473043Z",
+                "modified": "2026-12-14T10:01:47.473043Z",
+                "sourcePosition": "project:///network.ts#13,13",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/internetGateway.ts#148,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#13,13"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-private",
+                "custom": true,
+                "id": "rtb-0952426d424f67a51",
+                "type": "aws:ec2/routeTable:RouteTable",
+                "inputs": {
+                    "__defaults": [],
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":300000000000,\"delete\":300000000000,\"update\":120000000000}}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "propagatingVgws": {
+                                    "arr": {}
+                                },
+                                "routes": {
+                                    "arr": {}
+                                },
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            },
+                            "renamed": {
+                                "routes": "route"
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:route-table/rtb-0952426d424f67a51",
+                    "id": "rtb-0952426d424f67a51",
+                    "ownerId": "021852184364",
+                    "propagatingVgws": [],
+                    "region": "eu-north-1",
+                    "routes": [],
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:47.538466Z",
+                "modified": "2026-12-14T10:01:47.538466Z",
+                "sourcePosition": "project:///network.ts#52,19",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/routeTable.ts#240,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#52,19"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-private-b",
+                "custom": true,
+                "id": "subnet-08943f4df96b5e1fa",
+                "type": "aws:ec2/subnet:Subnet",
+                "inputs": {
+                    "__defaults": [],
+                    "availabilityZone": "eu-north-1b",
+                    "cidrBlock": "10.31.12.0/24",
+                    "mapPublicIpOnLaunch": false,
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":600000000000,\"delete\":1200000000000},\"schema_version\":\"1\"}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:subnet/subnet-08943f4df96b5e1fa",
+                    "assignIpv6AddressOnCreation": false,
+                    "availabilityZone": "eu-north-1b",
+                    "availabilityZoneId": "eun1-az2",
+                    "cidrBlock": "10.31.12.0/24",
+                    "customerOwnedIpv4Pool": "",
+                    "enableDns64": false,
+                    "enableLniAtDeviceIndex": 0,
+                    "enableResourceNameDnsARecordOnLaunch": false,
+                    "enableResourceNameDnsAaaaRecordOnLaunch": false,
+                    "id": "subnet-08943f4df96b5e1fa",
+                    "ipv4IpamPoolId": null,
+                    "ipv4NetmaskLength": null,
+                    "ipv6CidrBlock": "",
+                    "ipv6CidrBlockAssociationId": "",
+                    "ipv6IpamPoolId": null,
+                    "ipv6Native": false,
+                    "ipv6NetmaskLength": null,
+                    "mapCustomerOwnedIpOnLaunch": false,
+                    "mapPublicIpOnLaunch": false,
+                    "networkFirewallConnectivityType": "",
+                    "outpostArn": "",
+                    "ownerId": "021852184364",
+                    "privateDnsHostnameTypeOnLaunch": "ip-name",
+                    "region": "eu-north-1",
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "availabilityZone": [],
+                    "cidrBlock": [],
+                    "mapPublicIpOnLaunch": [],
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:47.670268Z",
+                "modified": "2026-12-14T10:01:47.670268Z",
+                "sourcePosition": "project:///network.ts#38,5",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/subnet.ts#345,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#38,5"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///network.ts#36,3"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:iam/rolePolicy:RolePolicy::hw31-base-ci-teardown-policy",
+                "custom": true,
+                "id": "hw31-base-ci-teardown-role-969e779:hw31-base-ci-teardown-policy-6a6f225",
+                "type": "aws:iam/rolePolicy:RolePolicy",
+                "inputs": {
+                    "__defaults": [
+                        "name"
+                    ],
+                    "name": "hw31-base-ci-teardown-policy-6a6f225",
+                    "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"CheckTaggedResources\",\"Effect\":\"Allow\",\"Action\":[\"tag:GetResources\"],\"Resource\":\"*\"},{\"Sid\":\"TeardownAndCheckRds\",\"Effect\":\"Allow\",\"Action\":[\"rds:DescribeDBInstances\",\"rds:DeleteDBInstance\",\"rds:DescribeDBSubnetGroups\",\"rds:DeleteDBSubnetGroup\",\"rds:ListTagsForResource\"],\"Resource\":\"*\"},{\"Sid\":\"TeardownAndCheckAlb\",\"Effect\":\"Allow\",\"Action\":[\"elasticloadbalancing:DescribeLoadBalancers\",\"elasticloadbalancing:DeleteLoadBalancer\",\"elasticloadbalancing:DescribeTargetGroups\",\"elasticloadbalancing:DeleteTargetGroup\",\"elasticloadbalancing:DescribeListeners\",\"elasticloadbalancing:DeleteListener\",\"elasticloadbalancing:DescribeTags\",\"elasticloadbalancing:DescribeTargetHealth\",\"elasticloadbalancing:DescribeLoadBalancerAttributes\",\"elasticloadbalancing:DescribeTargetGroupAttributes\",\"elasticloadbalancing:DeregisterTargets\"],\"Resource\":\"*\"},{\"Sid\":\"TeardownLambdaTarget\",\"Effect\":\"Allow\",\"Action\":[\"lambda:GetFunction\",\"lambda:GetFunctionCodeSigningConfig\",\"lambda:DeleteFunction\",\"lambda:GetPolicy\",\"lambda:RemovePermission\",\"lambda:ListVersionsByFunction\",\"iam:GetRole\",\"iam:DeleteRole\",\"iam:ListAttachedRolePolicies\",\"iam:DetachRolePolicy\",\"iam:ListRolePolicies\",\"iam:DeleteRolePolicy\"],\"Resource\":\"*\"},{\"Sid\":\"TeardownAndCheckEc2NatEip\",\"Effect\":\"Allow\",\"Action\":[\"ec2:DescribeNatGateways\",\"ec2:DeleteNatGateway\",\"ec2:DescribeAddresses\",\"ec2:ReleaseAddress\",\"ec2:DescribeNetworkInterfaces\",\"ec2:DescribeSubnets\",\"ec2:DescribeVpcs\",\"ec2:DescribeSecurityGroups\",\"ec2:DescribeRouteTables\",\"ec2:DeleteRoute\"],\"Resource\":\"*\"}]}",
+                    "role": "hw31-base-ci-teardown-role-969e779"
+                },
+                "outputs": {
+                    "__pulumi_raw_state_delta": {
+                        "obj": {}
+                    },
+                    "id": "hw31-base-ci-teardown-role-969e779:hw31-base-ci-teardown-policy-6a6f225",
+                    "name": "hw31-base-ci-teardown-policy-6a6f225",
+                    "namePrefix": "",
+                    "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"tag:GetResources\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"CheckTaggedResources\"},{\"Action\":[\"rds:DescribeDBInstances\",\"rds:DeleteDBInstance\",\"rds:DescribeDBSubnetGroups\",\"rds:DeleteDBSubnetGroup\",\"rds:ListTagsForResource\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"TeardownAndCheckRds\"},{\"Action\":[\"elasticloadbalancing:DescribeLoadBalancers\",\"elasticloadbalancing:DeleteLoadBalancer\",\"elasticloadbalancing:DescribeTargetGroups\",\"elasticloadbalancing:DeleteTargetGroup\",\"elasticloadbalancing:DescribeListeners\",\"elasticloadbalancing:DeleteListener\",\"elasticloadbalancing:DescribeTags\",\"elasticloadbalancing:DescribeTargetHealth\",\"elasticloadbalancing:DescribeLoadBalancerAttributes\",\"elasticloadbalancing:DescribeTargetGroupAttributes\",\"elasticloadbalancing:DeregisterTargets\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"TeardownAndCheckAlb\"},{\"Action\":[\"lambda:GetFunction\",\"lambda:GetFunctionCodeSigningConfig\",\"lambda:DeleteFunction\",\"lambda:GetPolicy\",\"lambda:RemovePermission\",\"lambda:ListVersionsByFunction\",\"iam:GetRole\",\"iam:DeleteRole\",\"iam:ListAttachedRolePolicies\",\"iam:DetachRolePolicy\",\"iam:ListRolePolicies\",\"iam:DeleteRolePolicy\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"TeardownLambdaTarget\"},{\"Action\":[\"ec2:DescribeNatGateways\",\"ec2:DeleteNatGateway\",\"ec2:DescribeAddresses\",\"ec2:ReleaseAddress\",\"ec2:DescribeNetworkInterfaces\",\"ec2:DescribeSubnets\",\"ec2:DescribeVpcs\",\"ec2:DescribeSecurityGroups\",\"ec2:DescribeRouteTables\",\"ec2:DeleteRoute\"],\"Effect\":\"Allow\",\"Resource\":\"*\",\"Sid\":\"TeardownAndCheckEc2NatEip\"}]}",
+                    "role": "hw31-base-ci-teardown-role-969e779"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:iam/role:Role::hw31-base-ci-teardown-role"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "policy": [],
+                    "role": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:iam/role:Role::hw31-base-ci-teardown-role"
+                    ]
+                },
+                "created": "2026-12-14T10:01:48.553367Z",
+                "modified": "2026-12-14T10:01:48.553367Z",
+                "sourcePosition": "project:///iam.ts#25,24",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/iam/rolePolicy.ts#163,9"
+                    },
+                    {
+                        "sourcePosition": "project:///iam.ts#25,24"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#9,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTableAssociation:RouteTableAssociation::hw31-base-rta-private-1",
+                "custom": true,
+                "id": "rtbassoc-0af5169135e8eea73",
+                "type": "aws:ec2/routeTableAssociation:RouteTableAssociation",
+                "inputs": {
+                    "__defaults": [],
+                    "region": "eu-north-1",
+                    "routeTableId": "rtb-0952426d424f67a51",
+                    "subnetId": "subnet-08943f4df96b5e1fa"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":300000000000,\"delete\":300000000000,\"update\":120000000000}}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {}
+                    },
+                    "gatewayId": "",
+                    "id": "rtbassoc-0af5169135e8eea73",
+                    "region": "eu-north-1",
+                    "routeTableId": "rtb-0952426d424f67a51",
+                    "subnetId": "subnet-08943f4df96b5e1fa"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-private",
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-private-b"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "routeTableId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-private"
+                    ],
+                    "subnetId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-private-b"
+                    ]
+                },
+                "created": "2026-12-14T10:01:49.06391Z",
+                "modified": "2026-12-14T10:01:49.06391Z",
+                "sourcePosition": "project:///network.ts#65,3",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/routeTableAssociation.ts#148,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#65,3"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///network.ts#64,16"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-public",
+                "custom": true,
+                "id": "rtb-09944d84a4985f8ea",
+                "type": "aws:ec2/routeTable:RouteTable",
+                "inputs": {
+                    "__defaults": [],
+                    "region": "eu-north-1",
+                    "routes": [
+                        {
+                            "__defaults": [],
+                            "cidrBlock": "0.0.0.0/0",
+                            "gatewayId": "igw-09a1285fd781fdeed"
+                        }
+                    ],
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":300000000000,\"delete\":300000000000,\"update\":120000000000}}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "propagatingVgws": {
+                                    "arr": {}
+                                },
+                                "routes": {
+                                    "arr": {
+                                        "el": {
+                                            "0": {
+                                                "obj": {}
+                                            }
+                                        }
+                                    }
+                                },
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            },
+                            "renamed": {
+                                "routes": "route"
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:route-table/rtb-09944d84a4985f8ea",
+                    "id": "rtb-09944d84a4985f8ea",
+                    "ownerId": "021852184364",
+                    "propagatingVgws": [],
+                    "region": "eu-north-1",
+                    "routes": [
+                        {
+                            "carrierGatewayId": "",
+                            "cidrBlock": "0.0.0.0/0",
+                            "coreNetworkArn": "",
+                            "destinationPrefixListId": "",
+                            "egressOnlyGatewayId": "",
+                            "gatewayId": "igw-09a1285fd781fdeed",
+                            "ipv6CidrBlock": "",
+                            "localGatewayId": "",
+                            "natGatewayId": "",
+                            "networkInterfaceId": "",
+                            "odbNetworkArn": "",
+                            "transitGatewayId": "",
+                            "vpcEndpointId": "",
+                            "vpcPeeringConnectionId": ""
+                        }
+                    ],
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc",
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/internetGateway:InternetGateway::hw31-base-igw"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "routes": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/internetGateway:InternetGateway::hw31-base-igw"
+                    ],
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:49.373587Z",
+                "modified": "2026-12-14T10:01:49.373587Z",
+                "sourcePosition": "project:///network.ts#47,18",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/routeTable.ts#240,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#47,18"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/securityGroup:SecurityGroup::hw31-base-sg-rds",
+                "custom": true,
+                "id": "sg-0ef7d33e9d7a8255a",
+                "type": "aws:ec2/securityGroup:SecurityGroup",
+                "inputs": {
+                    "__defaults": [
+                        "name"
+                    ],
+                    "description": "Allow PostgreSQL access only from inside the VPC",
+                    "egress": [
+                        {
+                            "__defaults": [],
+                            "cidrBlocks": [
+                                "10.31.0.0/16"
+                            ],
+                            "description": "Allow outbound traffic within VPC",
+                            "fromPort": 0,
+                            "protocol": "-1",
+                            "toPort": 0
+                        }
+                    ],
+                    "ingress": [
+                        {
+                            "__defaults": [],
+                            "cidrBlocks": [
+                                "10.31.0.0/16"
+                            ],
+                            "description": "PostgreSQL access from inside VPC only",
+                            "fromPort": 5432,
+                            "protocol": "tcp",
+                            "toPort": 5432
+                        }
+                    ],
+                    "name": "hw31-base-sg-rds-e28d5af",
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":600000000000,\"delete\":900000000000},\"schema_version\":\"1\"}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "egress": {
+                                    "arr": {
+                                        "el": {
+                                            "0": {
+                                                "obj": {
+                                                    "ps": {
+                                                        "cidrBlocks": {
+                                                            "arr": {}
+                                                        },
+                                                        "ipv6CidrBlocks": {
+                                                            "arr": {}
+                                                        },
+                                                        "prefixListIds": {
+                                                            "arr": {}
+                                                        },
+                                                        "securityGroups": {
+                                                            "arr": {}
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "ingress": {
+                                    "arr": {
+                                        "el": {
+                                            "0": {
+                                                "obj": {
+                                                    "ps": {
+                                                        "cidrBlocks": {
+                                                            "arr": {}
+                                                        },
+                                                        "ipv6CidrBlocks": {
+                                                            "arr": {}
+                                                        },
+                                                        "prefixListIds": {
+                                                            "arr": {}
+                                                        },
+                                                        "securityGroups": {
+                                                            "arr": {}
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:security-group/sg-0ef7d33e9d7a8255a",
+                    "description": "Allow PostgreSQL access only from inside the VPC",
+                    "egress": [
+                        {
+                            "cidrBlocks": [
+                                "10.31.0.0/16"
+                            ],
+                            "description": "Allow outbound traffic within VPC",
+                            "fromPort": 0,
+                            "ipv6CidrBlocks": [],
+                            "prefixListIds": [],
+                            "protocol": "-1",
+                            "securityGroups": [],
+                            "self": false,
+                            "toPort": 0
+                        }
+                    ],
+                    "id": "sg-0ef7d33e9d7a8255a",
+                    "ingress": [
+                        {
+                            "cidrBlocks": [
+                                "10.31.0.0/16"
+                            ],
+                            "description": "PostgreSQL access from inside VPC only",
+                            "fromPort": 5432,
+                            "ipv6CidrBlocks": [],
+                            "prefixListIds": [],
+                            "protocol": "tcp",
+                            "securityGroups": [],
+                            "self": false,
+                            "toPort": 5432
+                        }
+                    ],
+                    "name": "hw31-base-sg-rds-e28d5af",
+                    "namePrefix": "",
+                    "ownerId": "021852184364",
+                    "region": "eu-north-1",
+                    "revokeRulesOnDelete": false,
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "description": [],
+                    "egress": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ],
+                    "ingress": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ],
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:49.677917Z",
+                "modified": "2026-12-14T10:01:49.677917Z",
+                "sourcePosition": "project:///network.ts#97,15",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/securityGroup.ts#339,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#97,15"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/securityGroup:SecurityGroup::hw31-base-sg-alb",
+                "custom": true,
+                "id": "sg-00347b0c4fd5039c0",
+                "type": "aws:ec2/securityGroup:SecurityGroup",
+                "inputs": {
+                    "__defaults": [
+                        "name"
+                    ],
+                    "description": "Allow public HTTP traffic to the Internet-facing ALB",
+                    "egress": [
+                        {
+                            "__defaults": [],
+                            "cidrBlocks": [
+                                "0.0.0.0/0"
+                            ],
+                            "description": "Allow all outbound traffic from ALB",
+                            "fromPort": 0,
+                            "protocol": "-1",
+                            "toPort": 0
+                        }
+                    ],
+                    "ingress": [
+                        {
+                            "__defaults": [],
+                            "cidrBlocks": [
+                                "0.0.0.0/0"
+                            ],
+                            "description": "Public HTTP ingress to ALB",
+                            "fromPort": 80,
+                            "protocol": "tcp",
+                            "toPort": 80
+                        }
+                    ],
+                    "name": "hw31-base-sg-alb-8d5961b",
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":600000000000,\"delete\":900000000000},\"schema_version\":\"1\"}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "egress": {
+                                    "arr": {
+                                        "el": {
+                                            "0": {
+                                                "obj": {
+                                                    "ps": {
+                                                        "cidrBlocks": {
+                                                            "arr": {}
+                                                        },
+                                                        "ipv6CidrBlocks": {
+                                                            "arr": {}
+                                                        },
+                                                        "prefixListIds": {
+                                                            "arr": {}
+                                                        },
+                                                        "securityGroups": {
+                                                            "arr": {}
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "ingress": {
+                                    "arr": {
+                                        "el": {
+                                            "0": {
+                                                "obj": {
+                                                    "ps": {
+                                                        "cidrBlocks": {
+                                                            "arr": {}
+                                                        },
+                                                        "ipv6CidrBlocks": {
+                                                            "arr": {}
+                                                        },
+                                                        "prefixListIds": {
+                                                            "arr": {}
+                                                        },
+                                                        "securityGroups": {
+                                                            "arr": {}
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:security-group/sg-00347b0c4fd5039c0",
+                    "description": "Allow public HTTP traffic to the Internet-facing ALB",
+                    "egress": [
+                        {
+                            "cidrBlocks": [
+                                "0.0.0.0/0"
+                            ],
+                            "description": "Allow all outbound traffic from ALB",
+                            "fromPort": 0,
+                            "ipv6CidrBlocks": [],
+                            "prefixListIds": [],
+                            "protocol": "-1",
+                            "securityGroups": [],
+                            "self": false,
+                            "toPort": 0
+                        }
+                    ],
+                    "id": "sg-00347b0c4fd5039c0",
+                    "ingress": [
+                        {
+                            "cidrBlocks": [
+                                "0.0.0.0/0"
+                            ],
+                            "description": "Public HTTP ingress to ALB",
+                            "fromPort": 80,
+                            "ipv6CidrBlocks": [],
+                            "prefixListIds": [],
+                            "protocol": "tcp",
+                            "securityGroups": [],
+                            "self": false,
+                            "toPort": 80
+                        }
+                    ],
+                    "name": "hw31-base-sg-alb-8d5961b",
+                    "namePrefix": "",
+                    "ownerId": "021852184364",
+                    "region": "eu-north-1",
+                    "revokeRulesOnDelete": false,
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "description": [],
+                    "egress": [],
+                    "ingress": [],
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:49.708142Z",
+                "modified": "2026-12-14T10:01:49.708142Z",
+                "sourcePosition": "project:///network.ts#72,15",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/securityGroup.ts#339,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#72,15"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-private-a",
+                "custom": true,
+                "id": "subnet-0868e4bcc338990a1",
+                "type": "aws:ec2/subnet:Subnet",
+                "inputs": {
+                    "__defaults": [],
+                    "availabilityZone": "eu-north-1a",
+                    "cidrBlock": "10.31.11.0/24",
+                    "mapPublicIpOnLaunch": false,
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":600000000000,\"delete\":1200000000000},\"schema_version\":\"1\"}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:subnet/subnet-0868e4bcc338990a1",
+                    "assignIpv6AddressOnCreation": false,
+                    "availabilityZone": "eu-north-1a",
+                    "availabilityZoneId": "eun1-az1",
+                    "cidrBlock": "10.31.11.0/24",
+                    "customerOwnedIpv4Pool": "",
+                    "enableDns64": false,
+                    "enableLniAtDeviceIndex": 0,
+                    "enableResourceNameDnsARecordOnLaunch": false,
+                    "enableResourceNameDnsAaaaRecordOnLaunch": false,
+                    "id": "subnet-0868e4bcc338990a1",
+                    "ipv4IpamPoolId": null,
+                    "ipv4NetmaskLength": null,
+                    "ipv6CidrBlock": "",
+                    "ipv6CidrBlockAssociationId": "",
+                    "ipv6IpamPoolId": null,
+                    "ipv6Native": false,
+                    "ipv6NetmaskLength": null,
+                    "mapCustomerOwnedIpOnLaunch": false,
+                    "mapPublicIpOnLaunch": false,
+                    "networkFirewallConnectivityType": "",
+                    "outpostArn": "",
+                    "ownerId": "021852184364",
+                    "privateDnsHostnameTypeOnLaunch": "ip-name",
+                    "region": "eu-north-1",
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "availabilityZone": [],
+                    "cidrBlock": [],
+                    "mapPublicIpOnLaunch": [],
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:50.045495Z",
+                "modified": "2026-12-14T10:01:50.045495Z",
+                "sourcePosition": "project:///network.ts#38,5",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/subnet.ts#345,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#38,5"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///network.ts#36,3"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTableAssociation:RouteTableAssociation::hw31-base-rta-private-0",
+                "custom": true,
+                "id": "rtbassoc-099859e97c392647e",
+                "type": "aws:ec2/routeTableAssociation:RouteTableAssociation",
+                "inputs": {
+                    "__defaults": [],
+                    "region": "eu-north-1",
+                    "routeTableId": "rtb-0952426d424f67a51",
+                    "subnetId": "subnet-0868e4bcc338990a1"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":300000000000,\"delete\":300000000000,\"update\":120000000000}}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {}
+                    },
+                    "gatewayId": "",
+                    "id": "rtbassoc-099859e97c392647e",
+                    "region": "eu-north-1",
+                    "routeTableId": "rtb-0952426d424f67a51",
+                    "subnetId": "subnet-0868e4bcc338990a1"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-private",
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-private-a"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "routeTableId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-private"
+                    ],
+                    "subnetId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-private-a"
+                    ]
+                },
+                "created": "2026-12-14T10:01:51.174695Z",
+                "modified": "2026-12-14T10:01:51.174695Z",
+                "sourcePosition": "project:///network.ts#65,3",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/routeTableAssociation.ts#148,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#65,3"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///network.ts#64,16"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:budgets/budget:Budget::hw31-base-monthly-budget",
+                "custom": true,
+                "id": "021852184364:hw31-base-monthly-budget-b24879f",
+                "type": "aws:budgets/budget:Budget",
+                "inputs": {
+                    "__defaults": [
+                        "name",
+                        "timePeriodEnd"
+                    ],
+                    "budgetType": "COST",
+                    "limitAmount": "5",
+                    "limitUnit": "USD",
+                    "name": "hw31-base-monthly-budget-b24879f",
+                    "notifications": [
+                        {
+                            "__defaults": [],
+                            "comparisonOperator": "GREATER_THAN",
+                            "notificationType": "ACTUAL",
+                            "subscriberEmailAddresses": [
+                                "kyrylo.sheludchenko@gmail.com"
+                            ],
+                            "threshold": 20,
+                            "thresholdType": "PERCENTAGE"
+                        }
+                    ],
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "timePeriodEnd": "2087-06-15_00:00",
+                    "timeUnit": "MONTHLY"
+                },
+                "outputs": {
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "autoAdjustData": {
+                                    "plu": {
+                                        "i": {}
+                                    }
+                                },
+                                "costFilters": {
+                                    "arr": {}
+                                },
+                                "costTypes": {
+                                    "plu": {
+                                        "i": {
+                                            "obj": {}
+                                        }
+                                    }
+                                },
+                                "filterExpression": {
+                                    "plu": {
+                                        "i": {}
+                                    }
+                                },
+                                "notifications": {
+                                    "arr": {
+                                        "el": {
+                                            "0": {
+                                                "obj": {
+                                                    "ps": {
+                                                        "subscriberEmailAddresses": {
+                                                            "arr": {}
+                                                        },
+                                                        "subscriberSnsTopicArns": {
+                                                            "arr": {}
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "plannedLimits": {
+                                    "arr": {}
+                                },
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            },
+                            "renamed": {
+                                "costFilters": "cost_filter",
+                                "notifications": "notification",
+                                "plannedLimits": "planned_limit"
+                            }
+                        }
+                    },
+                    "accountId": "021852184364",
+                    "arn": "arn:aws:budgets::021852184364:budget/hw31-base-monthly-budget-b24879f",
+                    "autoAdjustData": null,
+                    "billingViewArn": "",
+                    "budgetType": "COST",
+                    "costFilters": [],
+                    "costTypes": {
+                        "includeCredit": true,
+                        "includeDiscount": true,
+                        "includeOtherSubscription": true,
+                        "includeRecurring": true,
+                        "includeRefund": true,
+                        "includeSubscription": true,
+                        "includeSupport": true,
+                        "includeTax": true,
+                        "includeUpfront": true,
+                        "useAmortized": false,
+                        "useBlended": false
+                    },
+                    "filterExpression": null,
+                    "id": "021852184364:hw31-base-monthly-budget-b24879f",
+                    "limitAmount": "5.0",
+                    "limitUnit": "USD",
+                    "metrics": null,
+                    "name": "hw31-base-monthly-budget-b24879f",
+                    "namePrefix": "",
+                    "notifications": [
+                        {
+                            "comparisonOperator": "GREATER_THAN",
+                            "notificationType": "ACTUAL",
+                            "subscriberEmailAddresses": [
+                                "kyrylo.sheludchenko@gmail.com"
+                            ],
+                            "subscriberSnsTopicArns": [],
+                            "threshold": 20,
+                            "thresholdType": "PERCENTAGE"
+                        }
+                    ],
+                    "plannedLimits": [],
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "timePeriodEnd": "2087-06-15_00:00",
+                    "timePeriodStart": "2026-12-01_00:00",
+                    "timeUnit": "MONTHLY"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "budgetType": [],
+                    "limitAmount": [],
+                    "limitUnit": [],
+                    "notifications": [],
+                    "timeUnit": []
+                },
+                "created": "2026-12-14T10:01:52.071062Z",
+                "modified": "2026-12-14T10:01:52.071062Z",
+                "sourcePosition": "project:///budget.ts#7,16",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/budgets/budget.ts#532,9"
+                    },
+                    {
+                        "sourcePosition": "project:///budget.ts#7,16"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#1,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-public-a",
+                "custom": true,
+                "id": "subnet-03b75a639e350b0af",
+                "type": "aws:ec2/subnet:Subnet",
+                "inputs": {
+                    "__defaults": [],
+                    "availabilityZone": "eu-north-1a",
+                    "cidrBlock": "10.31.1.0/24",
+                    "mapPublicIpOnLaunch": true,
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":600000000000,\"delete\":1200000000000},\"schema_version\":\"1\"}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:subnet/subnet-03b75a639e350b0af",
+                    "assignIpv6AddressOnCreation": false,
+                    "availabilityZone": "eu-north-1a",
+                    "availabilityZoneId": "eun1-az1",
+                    "cidrBlock": "10.31.1.0/24",
+                    "customerOwnedIpv4Pool": "",
+                    "enableDns64": false,
+                    "enableLniAtDeviceIndex": 0,
+                    "enableResourceNameDnsARecordOnLaunch": false,
+                    "enableResourceNameDnsAaaaRecordOnLaunch": false,
+                    "id": "subnet-03b75a639e350b0af",
+                    "ipv4IpamPoolId": null,
+                    "ipv4NetmaskLength": null,
+                    "ipv6CidrBlock": "",
+                    "ipv6CidrBlockAssociationId": "",
+                    "ipv6IpamPoolId": null,
+                    "ipv6Native": false,
+                    "ipv6NetmaskLength": null,
+                    "mapCustomerOwnedIpOnLaunch": false,
+                    "mapPublicIpOnLaunch": true,
+                    "networkFirewallConnectivityType": "",
+                    "outpostArn": "",
+                    "ownerId": "021852184364",
+                    "privateDnsHostnameTypeOnLaunch": "ip-name",
+                    "region": "eu-north-1",
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "availabilityZone": [],
+                    "cidrBlock": [],
+                    "mapPublicIpOnLaunch": [],
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:01:58.20904Z",
+                "modified": "2026-12-14T10:01:58.20904Z",
+                "sourcePosition": "project:///network.ts#25,5",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/subnet.ts#345,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#25,5"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///network.ts#23,3"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTableAssociation:RouteTableAssociation::hw31-base-rta-public-0",
+                "custom": true,
+                "id": "rtbassoc-0a31ac73dbcb89b59",
+                "type": "aws:ec2/routeTableAssociation:RouteTableAssociation",
+                "inputs": {
+                    "__defaults": [],
+                    "region": "eu-north-1",
+                    "routeTableId": "rtb-09944d84a4985f8ea",
+                    "subnetId": "subnet-03b75a639e350b0af"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":300000000000,\"delete\":300000000000,\"update\":120000000000}}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {}
+                    },
+                    "gatewayId": "",
+                    "id": "rtbassoc-0a31ac73dbcb89b59",
+                    "region": "eu-north-1",
+                    "routeTableId": "rtb-09944d84a4985f8ea",
+                    "subnetId": "subnet-03b75a639e350b0af"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-public",
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-public-a"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "routeTableId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-public"
+                    ],
+                    "subnetId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-public-a"
+                    ]
+                },
+                "created": "2026-12-14T10:01:59.657101Z",
+                "modified": "2026-12-14T10:01:59.657101Z",
+                "sourcePosition": "project:///network.ts#58,3",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/routeTableAssociation.ts#148,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#58,3"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///network.ts#57,15"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-public-b",
+                "custom": true,
+                "id": "subnet-018301bc431081b0e",
+                "type": "aws:ec2/subnet:Subnet",
+                "inputs": {
+                    "__defaults": [],
+                    "availabilityZone": "eu-north-1b",
+                    "cidrBlock": "10.31.2.0/24",
+                    "mapPublicIpOnLaunch": true,
+                    "region": "eu-north-1",
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":600000000000,\"delete\":1200000000000},\"schema_version\":\"1\"}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {
+                            "ps": {
+                                "tagsAll": {
+                                    "map": {}
+                                }
+                            }
+                        }
+                    },
+                    "arn": "arn:aws:ec2:eu-north-1:021852184364:subnet/subnet-018301bc431081b0e",
+                    "assignIpv6AddressOnCreation": false,
+                    "availabilityZone": "eu-north-1b",
+                    "availabilityZoneId": "eun1-az2",
+                    "cidrBlock": "10.31.2.0/24",
+                    "customerOwnedIpv4Pool": "",
+                    "enableDns64": false,
+                    "enableLniAtDeviceIndex": 0,
+                    "enableResourceNameDnsARecordOnLaunch": false,
+                    "enableResourceNameDnsAaaaRecordOnLaunch": false,
+                    "id": "subnet-018301bc431081b0e",
+                    "ipv4IpamPoolId": null,
+                    "ipv4NetmaskLength": null,
+                    "ipv6CidrBlock": "",
+                    "ipv6CidrBlockAssociationId": "",
+                    "ipv6IpamPoolId": null,
+                    "ipv6Native": false,
+                    "ipv6NetmaskLength": null,
+                    "mapCustomerOwnedIpOnLaunch": false,
+                    "mapPublicIpOnLaunch": true,
+                    "networkFirewallConnectivityType": "",
+                    "outpostArn": "",
+                    "ownerId": "021852184364",
+                    "privateDnsHostnameTypeOnLaunch": "ip-name",
+                    "region": "eu-north-1",
+                    "tags": null,
+                    "tagsAll": {
+                        "ManagedBy": "pulumi",
+                        "Project": "nodejs-pro-hw31",
+                        "Stack": "base"
+                    },
+                    "vpcId": "vpc-052affbf87ff85ee6"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "availabilityZone": [],
+                    "cidrBlock": [],
+                    "mapPublicIpOnLaunch": [],
+                    "vpcId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/vpc:Vpc::hw31-base-vpc"
+                    ]
+                },
+                "created": "2026-12-14T10:02:01.408874Z",
+                "modified": "2026-12-14T10:02:01.408874Z",
+                "sourcePosition": "project:///network.ts#25,5",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/subnet.ts#345,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#25,5"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///network.ts#23,3"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            },
+            {
+                "urn": "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTableAssociation:RouteTableAssociation::hw31-base-rta-public-1",
+                "custom": true,
+                "id": "rtbassoc-0459b8f4eff5ddf13",
+                "type": "aws:ec2/routeTableAssociation:RouteTableAssociation",
+                "inputs": {
+                    "__defaults": [],
+                    "region": "eu-north-1",
+                    "routeTableId": "rtb-09944d84a4985f8ea",
+                    "subnetId": "subnet-018301bc431081b0e"
+                },
+                "outputs": {
+                    "__meta": "{\"e2bfb730-ecaa-11e6-8f88-34363bc7c4c0\":{\"create\":300000000000,\"delete\":300000000000,\"update\":120000000000}}",
+                    "__pulumi_raw_state_delta": {
+                        "obj": {}
+                    },
+                    "gatewayId": "",
+                    "id": "rtbassoc-0459b8f4eff5ddf13",
+                    "region": "eu-north-1",
+                    "routeTableId": "rtb-09944d84a4985f8ea",
+                    "subnetId": "subnet-018301bc431081b0e"
+                },
+                "parent": "urn:pulumi:base::marketplace-api-aws-base::pulumi:pulumi:Stack::marketplace-api-aws-base-base",
+                "dependencies": [
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-public",
+                    "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-public-b"
+                ],
+                "provider": "urn:pulumi:base::marketplace-api-aws-base::pulumi:providers:aws::default_7_56_0::dc2abddb-f307-4e6b-baaf-15804b6c1fe6",
+                "propertyDependencies": {
+                    "routeTableId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/routeTable:RouteTable::hw31-base-rt-public"
+                    ],
+                    "subnetId": [
+                        "urn:pulumi:base::marketplace-api-aws-base::aws:ec2/subnet:Subnet::hw31-base-public-b"
+                    ]
+                },
+                "created": "2026-12-14T10:02:02.582272Z",
+                "modified": "2026-12-14T10:02:02.582272Z",
+                "sourcePosition": "project:///network.ts#58,3",
+                "stackTrace": [
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#491,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1436,9"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/ec2/routeTableAssociation.ts#148,9"
+                    },
+                    {
+                        "sourcePosition": "project:///network.ts#58,3"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///network.ts#57,15"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///index.ts#2,1"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1618,23"
+                    },
+                    {},
+                    {
+                        "sourcePosition": "project:///../../node_modules/ts-node/src/index.ts#1621,12"
+                    },
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/cmd/run/run.ts#545,33"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/runtime/stack.ts#80,28"
+                    },
+                    {
+                        "sourcePosition": "project:///node_modules/@pulumi/resource.ts#1612,22"
+                    }
+                ]
+            }
+        ],
+        "metadata": {}
+    }
+}
