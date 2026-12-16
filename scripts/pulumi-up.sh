@@ -15,5 +15,5 @@ fi
 mkdir -p .pulumi
 cd infra
 
-pulumi stack select --create dev >/dev/null
+pulumi stack select --create "${PULUMI_STACK:-dev}" >/dev/null
 exec pulumi up --yes --non-interactive "$@"
