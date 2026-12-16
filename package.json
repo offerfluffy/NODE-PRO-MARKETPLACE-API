@@ -13,6 +13,8 @@
     "start:debug": "bash scripts/with-secrets.sh dev nest start --debug --watch",
     "start:prod": "bash scripts/with-secrets.sh dev node --import ./dist/observability/tracing.js dist/main.js",
     "lint": "oxlint src/ test/ demo/",
+    "lint:arch": "depcruise src --config .dependency-cruiser.cjs",
+    "demo:gates": "node demo/demo-gates.mjs",
     "test": "npm run test:integration && npm run test:e2e",
     "test:integration": "NODE_OPTIONS=--experimental-vm-modules jest test/integration",
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
