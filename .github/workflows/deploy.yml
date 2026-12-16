@@ -1,0 +1,116 @@
+name: Deploy Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: Immutable sha256 digest to promote (optional; defaults to digest of github.sha tag)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Promote Built Digest via OIDC & Pulumi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm ci --prefix infra
+
+      - name: OIDC Gate — verify GitHub JWT signature and sub policy
+        run: node scripts/oidc-gate.mjs
+
+      - name: Log in to GHCR with GITHUB_TOKEN
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve immutable digest from registry (no rebuild)
+        id: resolve
+        env:
+          INPUT_DIGEST: ${{ inputs.image_digest }}
+          REPO_FULL: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          IMAGE_REPO="ghcr.io/$(echo "$REPO_FULL" | tr '[:upper:]' '[:lower:]')"
+          if [[ -n "$INPUT_DIGEST" ]]; then
+            DIGEST="$INPUT_DIGEST"
+          else
+            DIGEST=$(docker buildx imagetools inspect "${IMAGE_REPO}:${TARGET_SHA}" --format '{{.Manifest.Digest}}')
+          fi
+          if [[ ! "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "Invalid or missing image digest: ${DIGEST}" >&2
+            exit 1
+          fi
+          {
+            echo "image-repo=${IMAGE_REPO}"
+            echo "digest=${DIGEST}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install kind, kubectl, and Pulumi CLI
+        run: |
+          curl -fsSLo /tmp/kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64
+          chmod +x /tmp/kind && sudo mv /tmp/kind /usr/local/bin/kind
+          curl -fsSLo /tmp/kubectl "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          chmod +x /tmp/kubectl && sudo mv /tmp/kubectl /usr/local/bin/kubectl
+          curl -fsSL https://get.pulumi.com | sh
+          echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
+
+      - name: Deploy promoted digest to cluster via Pulumi
+        env:
+          IMAGE_REPO: ${{ steps.resolve.outputs.image-repo }}
+          PROMOTED_DIGEST: ${{ steps.resolve.outputs.digest }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          IMAGE_BY_DIGEST="${IMAGE_REPO}@${PROMOTED_DIGEST}"
+          docker pull "$IMAGE_BY_DIGEST"
+          kind create cluster --name marketplace --config k8s/kind-config.yaml
+          kubectl config use-context kind-marketplace
+          kubectl wait --for=condition=Ready node --all --timeout=120s
+          docker save "$IMAGE_BY_DIGEST" -o /tmp/app-image.tar
+          kind load image-archive /tmp/app-image.tar --name marketplace
+          rm -f /tmp/app-image.tar
+
+          export SKIP_VAULT=1
+          export PULUMI_BACKEND_URL="file://$PWD/.pulumi"
+          export PULUMI_SKIP_UPDATE_CHECK=true
+          export PULUMI_CONFIG_PASSPHRASE="ephemeral-deploy-passphrase"
+          export APP_DB_PASSWORD="ephemeral-deploy-db-secret"
+          export JWT_PRIVATE_KEY="ephemeral-deploy-jwt-priv"
+          export JWT_PUBLIC_KEY="ephemeral-deploy-jwt-pub"
+          export JWT_KID="deploy-kid-1"
+          export REFRESH_TOKEN_PEPPER="ephemeral-deploy-pepper"
+          export STORAGE_ACCESS_KEY="ephemeral-deploy-s3-access"
+          export STORAGE_SECRET_KEY="ephemeral-deploy-s3-secret"
+          export IMAGE="$IMAGE_BY_DIGEST"
+          export REV="${TARGET_SHA:0:7}"
+
+          bash scripts/with-secrets.sh dev bash scripts/pulumi-up.sh
+          kubectl -n marketplace rollout status deploy/marketplace-api --timeout=180s
