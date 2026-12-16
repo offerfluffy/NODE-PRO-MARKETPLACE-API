@@ -1592,6 +1592,30 @@ npm run demo:trace
 docker compose -f observability/docker-compose.yml down
 ```
 
+### CI/CD on GitHub Actions (HW #32)
+
+```bash
+git clone https://github.com/offerfluffy/NODE-PRO-MARKETPLACE-API.git && cd NODE-PRO-MARKETPLACE-API && git checkout hw-32
+npm ci
+export SKIP_VAULT=1
+export APP_DB_PASSWORD=grader-secret
+export JWT_PRIVATE_KEY=grader-jwt-priv
+export JWT_PUBLIC_KEY=grader-jwt-pub
+export JWT_KID=grader-kid-1
+export REFRESH_TOKEN_PEPPER=grader-pepper
+export STORAGE_ACCESS_KEY=grader-s3-access
+export STORAGE_SECRET_KEY=grader-s3-secret
+export PULUMI_CONFIG_PASSPHRASE=grader-pulumi-passphrase
+
+# Local two-sided gates (no GitHub / cluster required):
+npm run demo:gates
+npm run demo:oidc
+
+# Cost gate against downloaded PR pipeline-evidence artifact (/tmp/hw32/plan.json):
+PLAN_JSON=/tmp/hw32/plan.json COST_BUDGET_USD=0 npm run gate:cost
+PLAN_JSON=/tmp/hw32/plan.json COST_BUDGET_USD=999999 npm run gate:cost
+```
+
 ---
 
 ## AWS
@@ -1683,3 +1707,87 @@ AWS KMS — це **не заміна** сховищу секретів (Infisica
 ### Бекенд стану Pulumi: чому не `file://` із #28
 
 У ДЗ #28 стан Pulumi зберігався локально у `file://$PWD/.pulumi` на моїй машині. У ДЗ #31 використовується віддалений бекенд **Pulumi Cloud** (Individual — `$0`), тому що `teardown.yml` виконується в одноразовому воркері GitHub Actions, який фізично не має доступу до мого ноутбука; а комітити локальний стейт у git небезпечно (витік секретів/метаданих) і безглуздо, бо `pulumi destroy` у CI оновив би файл лише всередині тимчасової VM раннера.
+
+---
+
+## CI/CD
+
+cost-gate-bypass-label: cost-approved
+
+### Схема конвеєра, середовища та Build Once / Promote by Digest
+
+Конвеєр складається з двох основних воркфлоу (плюс допоміжні `teardown.yml`, `contract.yml`, `image-scan.yml` на `workflow_dispatch`/`schedule`; усі зовнішні `uses:` піновані за 40-символьним SHA коміту):
+
+```text
+.github/workflows/pr.yml (pull_request -> main, workflow_dispatch)
+  1. gates              tsc --noEmit · oxlint · dependency-cruiser · oasdiff breaking
+       │
+       ▼
+  2. build              ЄДИНИЙ docker/build-push-action у репо (GITHUB_TOKEN, packages: write)
+       │                -> пуш у GHCR (публічний пакет) -> outputs.digest (sha256:...) + Trivy scan
+       ▼
+  3. deploy-and-verify  permissions: id-token: write ТІЛЬКИ на цій джобі
+                        -> node scripts/oidc-gate.mjs (перевірка RS256 + oidc/policy.json)
+                        -> kind-кластер -> pulumi preview --json -> npm run gate:cost (обхід: cost-approved)
+                        -> pulumi up за IMAGE=...@sha256:... (secretKeyRef, secret-in-manifest=0)
+                        -> ROLLOUT_MIN_REQUESTS=2000 npm run demo:rollout (failed=0)
+                        -> upload-artifact pipeline-evidence (if: always())
+
+.github/workflows/deploy.yml (push -> main, workflow_dispatch)
+  1. deploy             permissions: id-token: write ТІЛЬКИ на цій джобі
+                        -> OIDC-гейт -> резолв незмінного digest із GHCR (без rebuild!) -> pulumi up
+```
+
+- **Середовища:** PR-верифікація викочується в одноразовий `kind`-кластер (`marketplace`, Pulumi stack `ci` на файловому бекенді `file://$PWD/.pulumi`) усередині раннера; `deploy.yml` промоутить уже зібраний незмінний digest (`@sha256:...`, а не рухомий тег `:latest`) для гілки `main` / `prod`.
+- **OIDC-політика:** [`oidc/policy.json`](oidc/policy.json) перевіряє `iss=https://token.actions.githubusercontent.com`, `aud=marketplace-api-deploy` і точний `sub` нашого репозиторію `repo:offerfluffy@126505100/NODE-PRO-MARKETPLACE-API@1360085378:...` через `scripts/oidc-gate.mjs` (той самий код біжить у CI і в `npm run demo:oidc`).
+
+### Секрети конвеєра vs секрети застосунку
+
+У GitHub Secrets зберігається **нуль** довгоживучих ключів хмари й реєстру: доступ до GHCR іде через ефемерний `GITHUB_TOKEN`, а авторизація деплою й AWS teardown — через короткоживучі OIDC-токени.
+
+#### Секрети конвеєра (`${{ secrets.* }}` у `.github/workflows/`)
+
+| Імʼя секрета | Де використовується | Навіщо (не ключ хмари/реєстру) |
+|---|---|---|
+| `NPM_TOKEN` | `pr.yml`, `image-scan.yml` | Опційний токен реєстру пакетів для BuildKit secret-mount (фолбек `'ci-dummy-npm-token'`) |
+| `PULUMI_ACCESS_TOKEN` | `teardown.yml` | Доступ до Pulumi Cloud для нічного teardown AWS-стека з ДЗ #31 |
+| `PACT_BROKER_URL` | `contract.yml` | URL Pact Broker для ручного прогону контрактних тестів із ДЗ #16 |
+| `PACT_BROKER_TOKEN` | `contract.yml` | Токен публікації pact-контрактів у Pact Broker (ручний `workflow_dispatch`) |
+
+#### Секрети застосунку (зі сховища Infisical, ДЗ #11)
+
+Секрети застосунку живуть у зовнішньому **сховищі** секретів (Infisical із ДЗ #11), ніколи не кладуться в `.env` у git чи GitHub Secrets і доїжджають у под під час запуску через `scripts/with-secrets.sh` та Kubernetes `secretKeyRef`:
+
+| Змінна | Джерело | Призначення |
+|---|---|---|
+| `APP_DB_PASSWORD` | сховище (Infisical) | Пароль підключення до PostgreSQL (у K8s передається через `secretKeyRef`, `secret-in-manifest=0`) |
+| `JWT_PRIVATE_KEY` | сховище (Infisical) | Приватний ключ підпису JWT |
+| `JWT_PUBLIC_KEY` | сховище (Infisical) | Публічний ключ перевірки JWT |
+| `JWT_KID` | сховище (Infisical) | Ідентифікатор активного ключа JWT |
+| `REFRESH_TOKEN_PEPPER` | сховище (Infisical) | Перець для хешування refresh-токенів |
+| `STORAGE_ACCESS_KEY` | сховище (Infisical) | Ключ доступу до S3/MinIO |
+| `STORAGE_SECRET_KEY` | сховище (Infisical) | Секретний ключ S3/MinIO |
+| `PULUMI_CONFIG_PASSPHRASE` | сховище (Infisical) | Пароль шифрування локального стека Pulumi |
+
+### Межа маскування секретів у логах конвеєра
+
+Маскування GitHub Actions (`***`) — це лише сітка від необережності, а не захист. Воно шукає в `stdout`/`stderr` **лише точне входження рядка** і миттєво ламається, якщо секрет перекодований (`base64`, URL-encode, JSON-escape), розрізаний на частини, відформатований утилітою або записаний у файл артефакту (артефакти не маскуються). Це шосте місце витоку секретів із ДЗ #11 (поряд із git-історією, логами застосунку, шаром образу, `docker inspect` і `docker history`). Тому в жодному кроці конвеєра немає `echo "$SECRET"`, `env`, `printenv`, `set -x` або друку OIDC JWT (`jwt-у-логах=0`).
+
+### Гейт вартості (`src/mapping.ts`, `npm run gate:cost`)
+
+Локальний `kind` не тарифікується, тому [`src/mapping.ts`](src/mapping.ts) переводить `resources.requests.cpu` (`50m`) і `resources.requests.memory` (`96Mi`) × `replicas` (`3`) із `plan.json` (`pulumi preview --json`) в еквівалентну місячну вартість за публічними ставками **AWS Fargate Linux/x86 у `eu-north-1` (Стокгольм, 730 год/міс)** — джерело: `https://aws.amazon.com/fargate/pricing/`:
+- vCPU: `$0.04248 / год` (`$31.0104 / міс`)
+- Memory: `$0.004665 / GiB·год` (`$3.40545 / GiB·міс`)
+- Поточний план (`3 × (50m CPU + 96Mi RAM)`): **`$5.61 / міс`**.
+
+Гейт порівнює обчислені **числа** (`plan-usd`), а не хеші файлів `plan.json`, тому що Pulumi щоразу генерує різні метадані/таймстемпи й випадкові суфікси імен. Обхід червоного гейта при погодженій зміні — іменний лейбл PR **`cost-approved`**.
+
+### Виміряні результати живого прогону (PR #17, run `49818787361`)
+
+- `demo:gates`: `сходинок=4 однобічних=0` (`types` 0/2, `contract` 0/1, `arch` 0/1, `image` 0/1)
+- `demo:oidc`: `green` 1/1, `foreign-sub` 1/0, `bad-signature` 0/0 (`OK`)
+- `built-digest` = `deployed-digest` = `registry` (`sha256:9256f3ec6447dcc7a490a36eb1996e2986a172d8050d7eb9472cb040f151afd4`), `build-invocations=1`
+- `oidc-sig-verified=1`, `creds-source=oidc`, `jwt-у-логах=0`
+- `demo:rollout` у раннері: **`30 763` запитів**, **`0` збоїв**, `48.24 с`
+- `secret-in-manifest=0`, `посилань на Secret = 1`, `інлайн-значень = 0`
+- `gate:cost` на `plan.json`: `plan-usd=5.61` (`budget=0 -> gate=fail (exit 1)`, `budget=999999 -> gate=pass (exit 0)`)
