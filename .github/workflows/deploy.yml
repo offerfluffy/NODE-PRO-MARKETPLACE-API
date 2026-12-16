@@ -90,13 +90,9 @@ jobs:
         run: |
           set -euo pipefail
           IMAGE_BY_DIGEST="${IMAGE_REPO}@${PROMOTED_DIGEST}"
-          docker pull "$IMAGE_BY_DIGEST"
           kind create cluster --name marketplace --config k8s/kind-config.yaml
           kubectl config use-context kind-marketplace
           kubectl wait --for=condition=Ready node --all --timeout=120s
-          docker save "$IMAGE_BY_DIGEST" -o /tmp/app-image.tar
-          kind load image-archive /tmp/app-image.tar --name marketplace
-          rm -f /tmp/app-image.tar
 
           export SKIP_VAULT=1
           export PULUMI_BACKEND_URL="file://$PWD/.pulumi"
