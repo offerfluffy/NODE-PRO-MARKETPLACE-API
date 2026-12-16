@@ -7,7 +7,7 @@ const secrets = loadRuntimeSecrets();
 
 const config = new pulumi.Config();
 const namespaceName = config.get('namespace') ?? 'marketplace';
-const image = config.get('image') ?? 'marketplace-api:local';
+const image = process.env.IMAGE?.trim() || config.get('image') || 'marketplace-api:local';
 const replicas = config.getNumber('replicas') ?? 3;
 const rev = process.env.REV?.trim() || config.get('rev') || 'v1';
 const warmupMs = config.getNumber('warmupMs') ?? 4000;

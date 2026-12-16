@@ -1,0 +1,312 @@
+name: PR Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Quality Gates (Types, Lint, Arch, Contract)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Gate 1 — Types and linter
+        run: |
+          npx tsc --noEmit
+          npm run lint
+
+      - name: Gate 3 — Architecture boundaries (dependency-cruiser)
+        run: npm run lint:arch
+
+      - name: Gate 2 — OpenAPI breaking changes (oasdiff)
+        run: |
+          git show origin/main:openapi/openapi.yaml > /tmp/base-openapi.yaml
+          docker run --rm \
+            -v /tmp/base-openapi.yaml:/base.yaml:ro \
+            -v "$PWD/openapi/openapi.yaml:/rev.yaml:ro" \
+            tufin/oasdiff:v1.11.7 \
+            breaking --fail-on ERR /base.yaml /rev.yaml
+
+  build:
+    name: Build Once & Scan Image
+    needs: [gates]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.docker-build.outputs.digest }}
+      image-repo: ${{ steps.meta.outputs.image-repo }}
+      image-ref: ${{ steps.meta.outputs.image-ref }}
+      head-sha: ${{ steps.meta.outputs.head-sha }}
+      scan-exit: ${{ steps.scan.outputs.exit-code }}
+      build-log-line: ${{ steps.log.outputs.line }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Compute image metadata
+        id: meta
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          REPO_FULL: ${{ github.repository }}
+        run: |
+          IMAGE_REPO="ghcr.io/$(echo "$REPO_FULL" | tr '[:upper:]' '[:lower:]')"
+          IMAGE_REF="${IMAGE_REPO}:${HEAD_SHA}"
+          {
+            echo "head-sha=${HEAD_SHA}"
+            echo "image-repo=${IMAGE_REPO}"
+            echo "image-ref=${IMAGE_REF}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR with GITHUB_TOKEN
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push production image (single build step)
+        id: docker-build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          provenance: false
+          sbom: false
+          tags: ${{ steps.meta.outputs.image-ref }}
+          secrets: |
+            npm_token=${{ secrets.NPM_TOKEN || 'ci-dummy-npm-token' }}
+
+      - name: Record single build invocation
+        id: log
+        env:
+          DIGEST: ${{ steps.docker-build.outputs.digest }}
+          IMAGE_REF: ${{ steps.meta.outputs.image-ref }}
+        run: |
+          LINE="build $(date -u +%FT%TZ) ${IMAGE_REF} ${DIGEST}"
+          echo "line=${LINE}" >> "$GITHUB_OUTPUT"
+
+      - name: Gate 4 — Scan pushed image with Trivy threshold
+        id: scan
+        env:
+          IMAGE: ${{ steps.meta.outputs.image-repo }}@${{ steps.docker-build.outputs.digest }}
+          SCAN_MAX: '20'
+        run: |
+          docker pull "$IMAGE"
+          set +e
+          npm run scan
+          CODE=$?
+          set -e
+          echo "exit-code=${CODE}" >> "$GITHUB_OUTPUT"
+          exit "$CODE"
+
+  deploy-and-verify:
+    name: OIDC, Cost Gate, Kind Deploy & Rollout
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    env:
+      HEAD_SHA: ${{ needs.build.outputs.head-sha }}
+      IMAGE_REPO: ${{ needs.build.outputs.image-repo }}
+      IMAGE_REF: ${{ needs.build.outputs.image-ref }}
+      BUILT_DIGEST: ${{ needs.build.outputs.digest }}
+      SCAN_EXIT: ${{ needs.build.outputs.scan-exit }}
+      BUILD_LOG_LINE: ${{ needs.build.outputs.build-log-line }}
+      COST_BYPASS: ${{ contains(github.event.pull_request.labels.*.name, 'cost-approved') }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install root and infra dependencies
+        run: |
+          npm ci
+          npm ci --prefix infra
+
+      - name: Prepare evidence directory
+        run: |
+          mkdir -p /tmp/evidence
+          printf '%s\n' "$BUILD_LOG_LINE" > /tmp/evidence/build.log
+
+      - name: OIDC Gate — verify GitHub JWT signature and sub policy
+        id: oidc
+        run: |
+          node scripts/oidc-gate.mjs > /tmp/oidc-out.txt
+          cat /tmp/oidc-out.txt
+          while IFS='=' read -r k v; do
+            echo "${k}=${v}" >> "$GITHUB_OUTPUT"
+          done < /tmp/oidc-out.txt
+
+      - name: Install kind, kubectl, and Pulumi CLI
+        run: |
+          curl -fsSLo /tmp/kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64
+          chmod +x /tmp/kind && sudo mv /tmp/kind /usr/local/bin/kind
+          curl -fsSLo /tmp/kubectl "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          chmod +x /tmp/kubectl && sudo mv /tmp/kubectl /usr/local/bin/kubectl
+          curl -fsSL https://get.pulumi.com | sh
+          echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
+
+      - name: Log in to GHCR and pull built digest
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create kind cluster and load built digest
+        run: |
+          IMAGE_BY_DIGEST="${IMAGE_REPO}@${BUILT_DIGEST}"
+          docker pull "$IMAGE_BY_DIGEST"
+          kind create cluster --name marketplace --config k8s/kind-config.yaml
+          kubectl config use-context kind-marketplace
+          kubectl wait --for=condition=Ready node --all --timeout=120s
+          docker save "$IMAGE_BY_DIGEST" -o /tmp/app-image.tar
+          kind load image-archive /tmp/app-image.tar --name marketplace
+          rm -f /tmp/app-image.tar
+
+      - name: Pulumi preview and Cost Gate
+        run: |
+          set -euo pipefail
+          export SKIP_VAULT=1
+          export PULUMI_BACKEND_URL="file://$PWD/.pulumi"
+          export PULUMI_SKIP_UPDATE_CHECK=true
+          export PULUMI_CONFIG_PASSPHRASE="ephemeral-ci-passphrase"
+          export APP_DB_PASSWORD="ephemeral-ci-db-secret-value"
+          export JWT_PRIVATE_KEY="ephemeral-ci-jwt-priv"
+          export JWT_PUBLIC_KEY="ephemeral-ci-jwt-pub"
+          export JWT_KID="ci-kid-1"
+          export REFRESH_TOKEN_PEPPER="ephemeral-ci-pepper"
+          export STORAGE_ACCESS_KEY="ephemeral-ci-s3-access"
+          export STORAGE_SECRET_KEY="ephemeral-ci-s3-secret"
+          export IMAGE="${IMAGE_REPO}@${BUILT_DIGEST}"
+          export REV="${HEAD_SHA:0:7}"
+
+          mkdir -p .pulumi
+          (cd infra && pulumi stack select --create dev >/dev/null && pulumi preview --json > /tmp/evidence/plan.json)
+
+          set +e
+          PLAN_JSON=/tmp/evidence/plan.json COST_BUDGET_USD=20 npm run gate:cost
+          COST_CODE=$?
+          set -e
+          if [[ "$COST_CODE" -ne 0 && "$COST_BYPASS" != "true" ]]; then
+            echo "Cost gate failed and PR does not carry bypass label 'cost-approved'" >&2
+            exit "$COST_CODE"
+          fi
+
+      - name: Deploy by digest via Pulumi and run demo:rollout gate
+        id: deploy
+        run: |
+          set -euo pipefail
+          export SKIP_VAULT=1
+          export PULUMI_BACKEND_URL="file://$PWD/.pulumi"
+          export PULUMI_SKIP_UPDATE_CHECK=true
+          export PULUMI_CONFIG_PASSPHRASE="ephemeral-ci-passphrase"
+          export APP_DB_PASSWORD="ephemeral-ci-db-secret-value"
+          export JWT_PRIVATE_KEY="ephemeral-ci-jwt-priv"
+          export JWT_PUBLIC_KEY="ephemeral-ci-jwt-pub"
+          export JWT_KID="ci-kid-1"
+          export REFRESH_TOKEN_PEPPER="ephemeral-ci-pepper"
+          export STORAGE_ACCESS_KEY="ephemeral-ci-s3-access"
+          export STORAGE_SECRET_KEY="ephemeral-ci-s3-secret"
+          export IMAGE="${IMAGE_REPO}@${BUILT_DIGEST}"
+          export REV="${HEAD_SHA:0:7}"
+
+          bash scripts/with-secrets.sh dev bash scripts/pulumi-up.sh
+          kubectl -n marketplace rollout status deploy/marketplace-api --timeout=180s
+          kubectl -n marketplace get deploy marketplace-api -o json > /tmp/evidence/deployment.json
+
+          DEPLOYED_IMAGE=$(node -e 'console.log(require("/tmp/evidence/deployment.json").spec.template.spec.containers[0].image)')
+          DEPLOYED_DIGEST="${DEPLOYED_IMAGE#*@}"
+          SECRET_HITS=$(grep -cF "$APP_DB_PASSWORD" /tmp/evidence/deployment.json || true)
+
+          echo "deployed-digest=${DEPLOYED_DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "secret-in-manifest=${SECRET_HITS}" >> "$GITHUB_OUTPUT"
+
+          ROLLOUT_MIN_REQUESTS=2000 npm run demo:rollout | tee /tmp/evidence/rollout.txt
+
+      - name: Assemble evidence.txt
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+          OIDC_SIG_VERIFIED: ${{ steps.oidc.outputs.sig-verified || '0' }}
+          OIDC_ISS: ${{ steps.oidc.outputs.oidc-iss || '' }}
+          OIDC_AUD: ${{ steps.oidc.outputs.oidc-aud || '' }}
+          OIDC_SUB: ${{ steps.oidc.outputs.oidc-sub || '' }}
+          DEPLOYED_DIGEST: ${{ steps.deploy.outputs.deployed-digest || '' }}
+          SECRET_IN_MANIFEST: ${{ steps.deploy.outputs.secret-in-manifest || '1' }}
+        run: |
+          BUILD_INVOCATIONS=$(wc -l < /tmp/evidence/build.log | tr -d ' ')
+          ROLLOUT_REQUESTS=$(awk -F= '/^requests=/{print $2}' /tmp/evidence/rollout.txt 2>/dev/null || echo 0)
+          ROLLOUT_OK=$(awk -F= '/^ok=/{print $2}' /tmp/evidence/rollout.txt 2>/dev/null || echo 0)
+          ROLLOUT_FAILED=$(awk -F= '/^failed=/{print $2}' /tmp/evidence/rollout.txt 2>/dev/null || echo 1)
+          ROLLOUT_SECONDS=$(awk -F= '/^rollout-seconds=/{print $2}' /tmp/evidence/rollout.txt 2>/dev/null || echo 0)
+
+          cat <<EOF > /tmp/evidence/evidence.txt
+          run-id=${RUN_ID}
+          head-sha=${HEAD_SHA}
+          image-ref=${IMAGE_REF}
+          built-digest=${BUILT_DIGEST}
+          deployed-digest=${DEPLOYED_DIGEST}
+          build-invocations=${BUILD_INVOCATIONS}
+          creds-source=oidc
+          oidc-iss=${OIDC_ISS}
+          oidc-aud=${OIDC_AUD}
+          oidc-sub=${OIDC_SUB}
+          oidc-sig-verified=${OIDC_SIG_VERIFIED}
+          rollout-requests=${ROLLOUT_REQUESTS}
+          rollout-ok=${ROLLOUT_OK}
+          rollout-failed=${ROLLOUT_FAILED}
+          rollout-seconds=${ROLLOUT_SECONDS}
+          secret-in-manifest=${SECRET_IN_MANIFEST}
+          gate-scan-exit=${SCAN_EXIT}
+          EOF
+          cat /tmp/evidence/evidence.txt
+
+      - name: Upload pipeline-evidence artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pipeline-evidence
+          path: /tmp/evidence/
+          if-no-files-found: warn

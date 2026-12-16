@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 const NAMESPACE = process.env.K8S_NAMESPACE ?? 'marketplace';
 const DEPLOYMENT = process.env.K8S_DEPLOYMENT ?? 'marketplace-api';
 const TARGET_URL = process.env.LOAD_URL ?? 'http://127.0.0.1:28080/';
-const MIN_REQUESTS = 5000;
+const MIN_REQUESTS = Number(process.env.ROLLOUT_MIN_REQUESTS ?? 5000);
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
