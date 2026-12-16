@@ -15,6 +15,7 @@
     "lint": "oxlint src/ test/ demo/",
     "lint:arch": "depcruise src --config .dependency-cruiser.cjs",
     "demo:gates": "node demo/demo-gates.mjs",
+    "demo:oidc": "node demo/demo-oidc.mjs",
     "gate:cost": "node scripts/gate-cost.mjs",
     "test": "npm run test:integration && npm run test:e2e",
     "test:integration": "NODE_OPTIONS=--experimental-vm-modules jest test/integration",
